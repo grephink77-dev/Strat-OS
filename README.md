@@ -47,7 +47,7 @@
   - 优雅链接美化（🔗 查看原文）
   - 居中布局（max-w-6xl mx-auto）
 
-#### 3. **Step 2: MoE 红蓝竞技场（Kimi 蓝军分析引擎）** - NEW in v1.1.0
+#### 3. **Step 2: MoE 红蓝竞技场**
 - **双栏对抗布局**：左蓝军 + 右红军（max-w-5xl mx-auto）
 - **🟦 蓝军（Kimi）- 产业链专家视角**：
   - 真实 Kimi API (moonshot-v1-8k) 集成
@@ -56,14 +56,23 @@
   - 结构化输出：【宏观驱动力】【产业链价值分布】【竞争格局壁垒】【用户痛点】
   - 优雅格式化渲染（蓝色标题 + 编号列表）
   - 滚动容器（max-h-500px）
-- **🟥 红军（DeepSeek）- 风控总监视角**：
-  - 等待状态（Stage 3 预告）
-  - Pulse 动画效果
+- **🟥 红军（DeepSeek-V3）- 极值风控总监视角**：
+  - 真实 SiliconFlow API 集成 (DeepSeek-V3 模型)
+  - 对蓝军分析进行批判性质疑
+  - 强制 JSON 输出（包含三大维度 + 图表数据）
+  - 鲁棒 JSON 清洗（剥离 Markdown 代码块）
+  - 详细错误日志（HTTP 状态码 + 错误信息）
 
-#### 4. **Step 3: 高管决策内参**（静态骨架）
-- **红蓝竞技场**：蓝军（产业链专家）vs 红军（风控总监）
-- **高管决策内参**：三大关键维度骨架
-- Loading 动画占位符
+#### 4. **Step 3: 高管决策内参**
+- **三大关键洞察**（基于红军分析结果）：
+  - 💰 **钱往哪流**：资金流向与投入优先级
+  - 🎯 **痛点在哪**：核心痛点与验证方法
+  - ⚡ **杠杆在哪**：潜在杠杆点与行动建议
+- **三大可视化图表**（Recharts）：
+  - **雷达图（Radar）**：目标公司 vs 行业平均（5 维度对比）
+  - **漏斗图（Funnel）**：客户转化漏斗（接触→需求→验证→签约）
+  - **柱状图（Bar）**：价值链分布或成本结构
+- **McKinsey 专业配色**：深色背景 + 青绿高光（#00A6A6）
 
 ---
 
@@ -99,7 +108,13 @@ npm install
 ```
 SERPER_API_KEY=your_serper_api_key_here
 MOONSHOT_API_KEY=your_moonshot_api_key_here
+SILICONFLOW_API_KEY=your_siliconflow_api_key_here
 ```
+
+**注意**：
+- `SERPER_API_KEY`：用于全网情报搜索（Step 1）
+- `MOONSHOT_API_KEY`：用于蓝军 Kimi 分析（Step 2）
+- `SILICONFLOW_API_KEY`：用于红军 DeepSeek-V3 分析（Step 2-3）
 
 ### 3. 构建项目
 ```bash
@@ -153,7 +168,7 @@ npm run dev:sandbox
 }
 ```
 
-### POST `/api/blue-team` - NEW in v1.1.0
+### POST `/api/blue-team`
 **功能**: 蓝军 Kimi 分析引擎
 
 **请求体：**
@@ -175,6 +190,36 @@ npm run dev:sandbox
 {
   "analysis": "【宏观驱动力】\n1. ...\n2. ...\n\n【产业链价值分布】\n1. ...",
   "usage": { ... }
+}
+```
+
+### POST `/api/red-team`
+**功能**: 红军 DeepSeek-V3 风控分析引擎
+
+**请求体：**
+```json
+{
+  "company": "宇树科技",
+  "scenario": "市场进入策略",
+  "intelligenceData": { ... },
+  "blueTeamAnalysis": "【宏观驱动力】\n..."
+}
+```
+
+**响应：**
+```json
+{
+  "red_team_critique": "作为红军风控总监，我必须指出...",
+  "executive_summary": {
+    "money_flow": "资金流向分析...",
+    "pain_points": "核心痛点识别...",
+    "leverage": "杠杆点建议..."
+  },
+  "charts_data": {
+    "radar": [{"subject": "技术壁垒", "A": 50, "B": 60, "fullMark": 100}, ...],
+    "funnel": [{"name": "接触客户", "value": 100}, {"name": "需求匹配", "value": 30}, ...],
+    "bar": [{"name": "设备采购", "value": 40}, ...]
+  }
 }
 ```
 
@@ -226,20 +271,29 @@ webapp/
 
 ## 🔮 后续开发计划
 
+### ✅ 已完成
+1. ~~**Step 1 实现**~~：四维度并发情报搜索（Serper API）✅
+2. ~~**Step 2 蓝军**~~：Kimi 产业链专家分析引擎 ✅
+3. ~~**Step 2 红军**~~：DeepSeek-V3 风控总监分析引擎 ✅
+4. ~~**Step 3 基础**~~：高管决策内参（三大洞察 + 图表数据）✅
+
+### 🚧 开发中
+1. **Step 3 可视化**：Recharts 图表渲染（雷达图、漏斗图、柱状图）
+2. **前端 UI 完善**：Step 3 的三大洞察卡片渲染
+
 ### 高优先级
-1. **Step 2 实现**：调用 LLM API 实现红蓝军对抗辩论
-2. **Step 3 实现**：整合多源情报生成高管内参
 3. **数据持久化**：使用 Cloudflare D1 或 KV 存储历史分析
+4. **错误恢复**：API 失败重试机制 + 用户友好提示
 
 ### 中优先级
-4. **导出功能**：生成 PDF/PPT 格式的分析报告
-5. **多场景模板**：针对 9 个场景定制搜索策略
-6. **协作功能**：多人共享分析结果
+5. **导出功能**：生成 PDF/PPT 格式的分析报告
+6. **多场景模板**：针对 9 个场景定制搜索策略
+7. **协作功能**：多人共享分析结果
 
 ### 低优先级
-7. **移动端适配**：响应式布局优化
-8. **数据可视化**：图表库集成（Chart.js/Recharts）
-9. **国际化**：支持英文界面
+8. **移动端适配**：响应式布局优化
+9. **性能优化**：API 调用缓存 + 流式输出
+10. **国际化**：支持英文界面
 
 ---
 
@@ -270,8 +324,13 @@ MIT License
 ## 📧 联系方式
 
 - **项目名称**：Strat-OS
-- **版本**：v1.0.0 MVP
+- **版本**：v1.2.0 (Red Team Integrated)
 - **最后更新**：2026-03-09
+
+### 版本历史
+- **v1.0.0 MVP** (2026-03-09)：基础框架 + Step 1 情报侦察
+- **v1.1.0** (2026-03-09)：Step 2 蓝军 Kimi 分析引擎
+- **v1.2.0** (2026-03-09)：Step 2 红军 DeepSeek-V3 分析 + Step 3 高管决策内参数据层
 
 ---
 
