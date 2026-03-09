@@ -363,12 +363,46 @@ ${blueTeamAnalysis}
       throw new Error('DeepSeek API 返回数据格式异常')
     }
 
-    // 解析 JSON 输出
+    // 鲁棒性 JSON 清洗函数
+    const cleanJsonString = (rawContent: string): string => {
+      let cleaned = rawContent.trim()
+      
+      // 1. 移除 Markdown 代码块标记（```json 和 ```）
+      cleaned = cleaned.replace(/^```json\s*/i, '')
+      cleaned = cleaned.replace(/^```\s*/i, '')
+      cleaned = cleaned.replace(/\s*```$/i, '')
+      
+      // 2. 提取第一个 { 和最后一个 } 之间的内容
+      const firstBrace = cleaned.indexOf('{')
+      const lastBrace = cleaned.lastIndexOf('}')
+      
+      if (firstBrace === -1 || lastBrace === -1 || firstBrace >= lastBrace) {
+        throw new Error('无法在返回内容中找到有效的 JSON 结构')
+      }
+      
+      cleaned = cleaned.substring(firstBrace, lastBrace + 1)
+      
+      return cleaned
+    }
+
+    // 解析 JSON 输出（带清洗）
     let analysisResult
     try {
-      analysisResult = JSON.parse(data.choices[0].message.content)
-    } catch (parseError) {
-      throw new Error('DeepSeek 返回的内容不是有效的 JSON 格式')
+      const rawContent = data.choices[0].message.content
+      const cleanedJson = cleanJsonString(rawContent)
+      analysisResult = JSON.parse(cleanedJson)
+      
+      // 验证必需字段
+      if (!analysisResult.red_team_critique || 
+          !analysisResult.executive_summary || 
+          !analysisResult.charts_data) {
+        throw new Error('JSON 结构不完整，缺少必需字段')
+      }
+      
+    } catch (parseError: any) {
+      console.error('JSON 解析失败:', parseError)
+      console.error('原始内容:', data.choices[0].message.content)
+      throw new Error(`DeepSeek 返回的内容解析失败: ${parseError.message}`)
     }
 
     return c.json(analysisResult)
