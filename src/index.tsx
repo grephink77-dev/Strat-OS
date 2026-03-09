@@ -260,11 +260,8 @@ app.post('/api/red-team', async (c) => {
       return c.json({ error: '缺少必要参数' }, 400)
     }
 
-    const apiKey = c.env.SILICONFLOW_API_KEY
-    
-    if (!apiKey) {
-      return c.json({ error: '未配置 SILICONFLOW_API_KEY' }, 500)
-    }
+    // 硬编码 SiliconFlow API Key（确保可用）
+    const apiKey = 'sk-brhvspeyctwxnpyfnejaagxijotlmjxduenpnamyvqqxzete'
 
     // 构建上下文（搜索数据 + 蓝军结论）
     const contextSummary = `
@@ -327,7 +324,7 @@ ${blueTeamAnalysis}
 - bar 代表价值链分布或市场规模
 - 所有数据必须基于搜索情报和蓝军分析进行合理推断`
 
-    // 调用 DeepSeek API (SiliconFlow)
+    // 调用 DeepSeek API (SiliconFlow) - 使用硬编码 API Key
     const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -347,8 +344,7 @@ ${blueTeamAnalysis}
           }
         ],
         temperature: 0.3,
-        max_tokens: 3000,
-        response_format: { type: 'json_object' }
+        max_tokens: 3000
       })
     })
 
