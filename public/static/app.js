@@ -418,8 +418,10 @@ async function fetchBlueTeamAnalysis() {
       })
     });
 
+    // 强制捕获真实错误信息
     if (!response.ok) {
-      throw new Error('蓝军 API 请求失败');
+      const errorData = await response.json().catch(() => ({ error: '未知错误', message: '无法解析错误信息' }));
+      throw new Error(`HTTP ${response.status} - ${errorData.error || '请求失败'}: ${errorData.message || '详细信息不可用'}`);
     }
 
     const data = await response.json();
@@ -434,14 +436,29 @@ async function fetchBlueTeamAnalysis() {
     await fetchRedTeamAnalysis();
     
   } catch (error) {
-    console.error('蓝军分析失败:', error);
+    console.error('蓝军分析失败 [详细]:', error);
     document.getElementById('blueTeamContent').innerHTML = `
-      <div class="text-center py-20">
-        <p class="text-red-400 text-lg mb-4">⚠️ 蓝军分析失败</p>
-        <p class="text-slate-400 mb-6">${error.message}</p>
+      <div class="bg-blue-900/20 border border-blue-500/50 rounded-lg p-6">
+        <div class="flex items-start gap-3 mb-4">
+          <svg class="w-6 h-6 text-blue-400 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+          <div class="flex-1">
+            <h4 class="text-blue-400 font-bold text-lg mb-2">⚠️ 蓝军 API 调用失败</h4>
+            <p class="text-blue-300 font-mono text-sm break-words mb-3">${error.message}</p>
+            <div class="text-slate-400 text-xs">
+              <p>请检查：</p>
+              <ul class="list-disc list-inside mt-1 space-y-1">
+                <li>API Key 是否有效</li>
+                <li>API 额度是否充足</li>
+                <li>网络连接是否正常</li>
+              </ul>
+            </div>
+          </div>
+        </div>
         <button 
           onclick="renderIntelligencePage()"
-          class="bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 px-6 rounded-lg transition-all"
+          class="w-full mt-4 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2 px-4 rounded-lg transition-all text-sm"
         >
           返回情报侦察
         </button>
@@ -505,8 +522,10 @@ async function fetchRedTeamAnalysis() {
       })
     });
 
+    // 强制捕获真实错误信息
     if (!response.ok) {
-      throw new Error('红军 API 请求失败');
+      const errorData = await response.json().catch(() => ({ error: '未知错误', message: '无法解析错误信息' }));
+      throw new Error(`HTTP ${response.status} - ${errorData.error || '请求失败'}: ${errorData.message || '详细信息不可用'}`);
     }
 
     const data = await response.json();
@@ -530,13 +549,35 @@ async function fetchRedTeamAnalysis() {
     `;
     
   } catch (error) {
-    console.error('红军分析失败:', error);
+    console.error('红军分析失败 [详细]:', error);
     const redTeamContent = document.getElementById('redTeamContent');
     if (redTeamContent) {
       redTeamContent.innerHTML = `
-        <div class="text-center py-20">
-          <p class="text-red-400 text-lg mb-4">⚠️ 红军分析失败</p>
-          <p class="text-slate-400 mb-6">${error.message}</p>
+        <div class="bg-red-900/20 border border-red-500/50 rounded-lg p-6">
+          <div class="flex items-start gap-3 mb-4">
+            <svg class="w-6 h-6 text-red-400 flex-shrink-0 mt-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <div class="flex-1">
+              <h4 class="text-red-400 font-bold text-lg mb-2">⚠️ 红军 API 调用失败</h4>
+              <p class="text-red-300 font-mono text-sm break-words mb-3">${error.message}</p>
+              <div class="text-slate-400 text-xs">
+                <p>请检查：</p>
+                <ul class="list-disc list-inside mt-1 space-y-1">
+                  <li>API Key 是否有效</li>
+                  <li>API 额度是否充足</li>
+                  <li>网络连接是否正常</li>
+                  <li>模型是否可用</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <button 
+            onclick="fetchRedTeamAnalysis()"
+            class="w-full mt-4 bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-4 rounded-lg transition-all text-sm"
+          >
+            🔄 重试红军分析
+          </button>
         </div>
       `;
     }
