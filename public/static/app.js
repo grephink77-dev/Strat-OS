@@ -631,34 +631,19 @@ function renderExecutiveBriefWithData() {
         <div class="grid grid-cols-3 gap-6 mb-12">
           <!-- 钱往哪流 -->
           <div class="bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-teal-500/30 shadow-lg hover:shadow-xl transition-all">
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-12 h-12 bg-teal-500/20 rounded-lg flex items-center justify-center">
-                <span class="text-2xl">💰</span>
-              </div>
-              <h3 class="text-xl font-bold text-teal-400">钱往哪流</h3>
-            </div>
+            <h3 class="text-xl font-bold text-teal-400 mb-4">钱往哪流</h3>
             <p class="text-sm text-slate-300 leading-relaxed">${executive_summary.money_flow}</p>
           </div>
 
           <!-- 痛点在哪 -->
           <div class="bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-orange-500/30 shadow-lg hover:shadow-xl transition-all">
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center">
-                <span class="text-2xl">🎯</span>
-              </div>
-              <h3 class="text-xl font-bold text-orange-400">痛点在哪</h3>
-            </div>
+            <h3 class="text-xl font-bold text-orange-400 mb-4">痛点在哪</h3>
             <p class="text-sm text-slate-300 leading-relaxed">${executive_summary.pain_points}</p>
           </div>
 
           <!-- 杠杆在哪 -->
           <div class="bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-purple-500/30 shadow-lg hover:shadow-xl transition-all">
-            <div class="flex items-center gap-3 mb-4">
-              <div class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
-                <span class="text-2xl">🔧</span>
-              </div>
-              <h3 class="text-xl font-bold text-purple-400">杠杆在哪</h3>
-            </div>
+            <h3 class="text-xl font-bold text-purple-400 mb-4">杠杆在哪</h3>
             <p class="text-sm text-slate-300 leading-relaxed">${executive_summary.leverage}</p>
           </div>
         </div>
@@ -669,21 +654,21 @@ function renderExecutiveBriefWithData() {
           
           <div class="grid grid-cols-3 gap-6">
             <!-- 雷达图 -->
-            <div class="bg-slate-900/50 p-6 rounded-lg border border-slate-700/50">
-              <h4 class="text-sm font-bold text-slate-300 mb-4 text-center">竞争维度对比</h4>
-              <canvas id="radarChart" width="300" height="300"></canvas>
+            <div class="bg-slate-900/50 p-4 rounded-lg border border-slate-700/50">
+              <h4 class="text-xs font-bold text-slate-300 mb-2 text-center">竞争维度对比</h4>
+              <div id="radarChart" style="width: 100%; height: 280px;"></div>
             </div>
 
-            <!-- 漏斗图（用柱状图模拟） -->
-            <div class="bg-slate-900/50 p-6 rounded-lg border border-slate-700/50">
-              <h4 class="text-sm font-bold text-slate-300 mb-4 text-center">客户转化漏斗</h4>
-              <canvas id="funnelChart" width="300" height="300"></canvas>
+            <!-- 漏斗图 -->
+            <div class="bg-slate-900/50 p-4 rounded-lg border border-slate-700/50">
+              <h4 class="text-xs font-bold text-slate-300 mb-2 text-center">客户转化漏斗</h4>
+              <div id="funnelChart" style="width: 100%; height: 280px;"></div>
             </div>
 
             <!-- 柱状图 -->
-            <div class="bg-slate-900/50 p-6 rounded-lg border border-slate-700/50">
-              <h4 class="text-sm font-bold text-slate-300 mb-4 text-center">价值链分布</h4>
-              <canvas id="barChart" width="300" height="300"></canvas>
+            <div class="bg-slate-900/50 p-4 rounded-lg border border-slate-700/50">
+              <h4 class="text-xs font-bold text-slate-300 mb-2 text-center">价值链分布</h4>
+              <div id="barChart" style="width: 100%; height: 280px;"></div>
             </div>
           </div>
         </div>
@@ -710,131 +695,170 @@ function renderExecutiveBriefWithData() {
   }, 100);
 }
 
-// 渲染 Chart.js 图表
+// 渲染 Recharts 图表
 function renderCharts(chartsData) {
   if (!chartsData) return;
 
-  // 通用配置：深色主题 + 麦肯锡绿
-  const darkThemeOptions = {
-    responsive: true,
-    maintainAspectRatio: true,
-    plugins: {
-      legend: {
-        labels: {
-          color: '#cbd5e1',
-          font: { size: 11 }
-        }
-      }
-    },
-    scales: {
-      r: { // 雷达图专用
-        ticks: { 
-          color: '#94a3b8',
-          backdropColor: 'transparent'
-        },
-        grid: { color: '#475569' },
-        pointLabels: { 
-          color: '#cbd5e1',
-          font: { size: 11 }
-        }
-      },
-      x: {
-        ticks: { color: '#cbd5e1', font: { size: 11 } },
-        grid: { color: '#475569' }
-      },
-      y: {
-        ticks: { color: '#cbd5e1', font: { size: 11 } },
-        grid: { color: '#475569' }
-      }
-    }
-  };
+  const { RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Legend, 
+          BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Cell, 
+          ResponsiveContainer } = window.Recharts;
+
+  const MCKINSEY_GREEN = '#00A6A6';
+  const GRAY_BLUE = '#94a3b8';
 
   // 1. 雷达图（竞争维度对比）
   try {
-    const radarCtx = document.getElementById('radarChart').getContext('2d');
-    new Chart(radarCtx, {
-      type: 'radar',
-      data: {
-        labels: chartsData.radar.map(d => d.subject),
-        datasets: [
-          {
-            label: '目标公司',
-            data: chartsData.radar.map(d => d.A),
-            backgroundColor: 'rgba(0, 166, 166, 0.2)',
-            borderColor: '#00A6A6',
-            borderWidth: 2,
-            pointBackgroundColor: '#00A6A6'
-          },
-          {
-            label: '行业平均',
-            data: chartsData.radar.map(d => d.B),
-            backgroundColor: 'rgba(148, 163, 184, 0.2)',
-            borderColor: '#94a3b8',
-            borderWidth: 2,
-            pointBackgroundColor: '#94a3b8'
-          }
-        ]
-      },
-      options: darkThemeOptions
-    });
+    const radarContainer = document.getElementById('radarChart');
+    if (!radarContainer) return;
+
+    const RadarChartComponent = React.createElement(
+      ResponsiveContainer,
+      { width: '100%', height: '100%' },
+      React.createElement(
+        RadarChart,
+        { data: chartsData.radar },
+        React.createElement(PolarGrid, { stroke: '#475569' }),
+        React.createElement(PolarAngleAxis, { 
+          dataKey: 'subject', 
+          tick: { fill: '#cbd5e1', fontSize: 11 }
+        }),
+        React.createElement(PolarRadiusAxis, { 
+          angle: 90, 
+          tick: { fill: '#94a3b8', fontSize: 10 }
+        }),
+        React.createElement(Radar, {
+          name: '目标公司',
+          dataKey: 'A',
+          stroke: MCKINSEY_GREEN,
+          fill: MCKINSEY_GREEN,
+          fillOpacity: 0.3,
+          strokeWidth: 2
+        }),
+        React.createElement(Radar, {
+          name: '行业平均',
+          dataKey: 'B',
+          stroke: GRAY_BLUE,
+          fill: GRAY_BLUE,
+          fillOpacity: 0.2,
+          strokeWidth: 2
+        }),
+        React.createElement(Legend, {
+          wrapperStyle: { fontSize: '11px', color: '#cbd5e1' },
+          iconType: 'line'
+        })
+      )
+    );
+
+    ReactDOM.render(RadarChartComponent, radarContainer);
   } catch (e) {
     console.error('雷达图渲染失败:', e);
   }
 
-  // 2. 漏斗图（用横向柱状图模拟）
+  // 2. 漏斗图（横向柱状图）
   try {
-    const funnelCtx = document.getElementById('funnelChart').getContext('2d');
-    new Chart(funnelCtx, {
-      type: 'bar',
-      data: {
-        labels: chartsData.funnel.map(d => d.name),
-        datasets: [{
-          label: '转化率 (%)',
-          data: chartsData.funnel.map(d => d.value),
-          backgroundColor: [
-            'rgba(0, 166, 166, 0.8)',
-            'rgba(0, 166, 166, 0.6)',
-            'rgba(0, 166, 166, 0.4)',
-            'rgba(0, 166, 166, 0.2)'
-          ],
-          borderColor: '#00A6A6',
-          borderWidth: 1
-        }]
-      },
-      options: {
-        ...darkThemeOptions,
-        indexAxis: 'y',
-        plugins: {
-          legend: { display: false }
-        }
-      }
-    });
+    const funnelContainer = document.getElementById('funnelChart');
+    if (!funnelContainer) return;
+
+    const colors = [
+      'rgba(0, 166, 166, 1)',
+      'rgba(0, 166, 166, 0.75)',
+      'rgba(0, 166, 166, 0.5)',
+      'rgba(0, 166, 166, 0.25)'
+    ];
+
+    const FunnelChartComponent = React.createElement(
+      ResponsiveContainer,
+      { width: '100%', height: '100%' },
+      React.createElement(
+        BarChart,
+        { 
+          data: chartsData.funnel,
+          layout: 'vertical',
+          margin: { top: 5, right: 20, left: 60, bottom: 5 }
+        },
+        React.createElement(CartesianGrid, { 
+          strokeDasharray: '3 3', 
+          stroke: '#475569' 
+        }),
+        React.createElement(XAxis, { 
+          type: 'number',
+          tick: { fill: '#cbd5e1', fontSize: 11 }
+        }),
+        React.createElement(YAxis, { 
+          type: 'category',
+          dataKey: 'name',
+          tick: { fill: '#cbd5e1', fontSize: 11 }
+        }),
+        React.createElement(Tooltip, {
+          contentStyle: { 
+            backgroundColor: '#1e293b', 
+            border: '1px solid #475569',
+            borderRadius: '8px'
+          },
+          labelStyle: { color: '#cbd5e1' },
+          itemStyle: { color: MCKINSEY_GREEN }
+        }),
+        React.createElement(
+          Bar,
+          { dataKey: 'value' },
+          chartsData.funnel.map((entry, index) => 
+            React.createElement(Cell, { 
+              key: `cell-${index}`, 
+              fill: colors[index % colors.length] 
+            })
+          )
+        )
+      )
+    );
+
+    ReactDOM.render(FunnelChartComponent, funnelContainer);
   } catch (e) {
     console.error('漏斗图渲染失败:', e);
   }
 
   // 3. 柱状图（价值链分布）
   try {
-    const barCtx = document.getElementById('barChart').getContext('2d');
-    new Chart(barCtx, {
-      type: 'bar',
-      data: {
-        labels: chartsData.bar.map(d => d.name),
-        datasets: [{
-          label: '价值占比 (%)',
-          data: chartsData.bar.map(d => d.value),
-          backgroundColor: '#00A6A6',
-          borderColor: '#00A6A6',
-          borderWidth: 1
-        }]
-      },
-      options: {
-        ...darkThemeOptions,
-        plugins: {
-          legend: { display: false }
-        }
-      }
-    });
+    const barContainer = document.getElementById('barChart');
+    if (!barContainer) return;
+
+    const BarChartComponent = React.createElement(
+      ResponsiveContainer,
+      { width: '100%', height: '100%' },
+      React.createElement(
+        BarChart,
+        { 
+          data: chartsData.bar,
+          margin: { top: 5, right: 20, left: 20, bottom: 5 }
+        },
+        React.createElement(CartesianGrid, { 
+          strokeDasharray: '3 3', 
+          stroke: '#475569' 
+        }),
+        React.createElement(XAxis, { 
+          dataKey: 'name',
+          tick: { fill: '#cbd5e1', fontSize: 11 }
+        }),
+        React.createElement(YAxis, { 
+          tick: { fill: '#cbd5e1', fontSize: 11 }
+        }),
+        React.createElement(Tooltip, {
+          contentStyle: { 
+            backgroundColor: '#1e293b', 
+            border: '1px solid #475569',
+            borderRadius: '8px'
+          },
+          labelStyle: { color: '#cbd5e1' },
+          itemStyle: { color: MCKINSEY_GREEN }
+        }),
+        React.createElement(Bar, {
+          dataKey: 'value',
+          fill: MCKINSEY_GREEN,
+          radius: [8, 8, 0, 0]
+        })
+      )
+    );
+
+    ReactDOM.render(BarChartComponent, barContainer);
   } catch (e) {
     console.error('柱状图渲染失败:', e);
   }

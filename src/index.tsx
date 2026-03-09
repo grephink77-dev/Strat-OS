@@ -43,8 +43,12 @@ app.get('/', (c) => {
           }
         </script>
         
-        <!-- Chart.js CDN -->
-        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+        <!-- React & ReactDOM CDN -->
+        <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+        <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+        
+        <!-- Recharts CDN -->
+        <script src="https://unpkg.com/recharts@2.10.3/dist/Recharts.js"></script>
         
         <!-- 自定义样式 -->
         <link href="/static/style.css" rel="stylesheet">
