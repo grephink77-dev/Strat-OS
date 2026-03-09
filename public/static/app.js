@@ -314,8 +314,8 @@ function renderStepper(activeStep) {
   `;
 }
 
-// 渲染红蓝竞技场（状态 2）
-function renderRedBlueArena() {
+// 渲染红蓝竞技场（状态 2）- 真实 Kimi 蓝军分析
+async function renderRedBlueArena() {
   currentStep = 2;
   const app = document.getElementById('app');
   
@@ -326,11 +326,14 @@ function renderRedBlueArena() {
       <div class="max-w-5xl mx-auto mt-12">
         <div class="text-center mb-8">
           <h2 class="text-3xl font-bold text-white mb-2">MoE 红蓝军对抗辩论</h2>
-          <p class="text-slate-400">多专家系统正在从不同视角分析...</p>
+          <p class="text-slate-400">
+            正在分析：<span class="text-teal-400 font-semibold">${companyName}</span> · 
+            场景：<span class="text-teal-400 font-semibold">${selectedScenario}</span>
+          </p>
         </div>
 
         <div class="grid grid-cols-2 gap-8">
-          <!-- 蓝军卡片 -->
+          <!-- 蓝军卡片 (Kimi) -->
           <div class="bg-slate-800/50 backdrop-blur-sm p-8 rounded-xl border border-blue-500/30 shadow-lg">
             <div class="flex items-center gap-3 mb-6">
               <div class="w-12 h-12 bg-blue-500/20 rounded-lg flex items-center justify-center">
@@ -338,18 +341,23 @@ function renderRedBlueArena() {
               </div>
               <div>
                 <h3 class="text-xl font-bold text-blue-400">蓝军</h3>
-                <p class="text-sm text-slate-400">产业链专家视角</p>
+                <p class="text-sm text-slate-400">产业链专家 (Kimi)</p>
               </div>
             </div>
-            <div class="flex items-center justify-center py-20">
-              <div class="text-center">
-                <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-400 mb-4"></div>
-                <p class="text-slate-400">正在生成分析...</p>
+            
+            <!-- 蓝军分析内容区 -->
+            <div id="blueTeamContent" class="min-h-[400px]">
+              <div class="flex items-center justify-center py-20">
+                <div class="text-center">
+                  <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-400 mb-4"></div>
+                  <p class="text-slate-400">正在调用 Kimi 分析引擎...</p>
+                  <p class="text-slate-500 text-xs mt-2">基于四维度情报数据</p>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- 红军卡片 -->
+          <!-- 红军卡片 (DeepSeek - 等待状态) -->
           <div class="bg-slate-800/50 backdrop-blur-sm p-8 rounded-xl border border-red-500/30 shadow-lg">
             <div class="flex items-center gap-3 mb-6">
               <div class="w-12 h-12 bg-red-500/20 rounded-lg flex items-center justify-center">
@@ -357,22 +365,28 @@ function renderRedBlueArena() {
               </div>
               <div>
                 <h3 class="text-xl font-bold text-red-400">红军</h3>
-                <p class="text-sm text-slate-400">风控总监视角</p>
+                <p class="text-sm text-slate-400">风控总监 (DeepSeek)</p>
               </div>
             </div>
             <div class="flex items-center justify-center py-20">
               <div class="text-center">
-                <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-red-400 mb-4"></div>
-                <p class="text-slate-400">正在生成分析...</p>
+                <div class="inline-block animate-pulse">
+                  <div class="w-16 h-16 bg-red-500/10 rounded-lg flex items-center justify-center mb-4">
+                    <span class="text-3xl">⏳</span>
+                  </div>
+                </div>
+                <p class="text-slate-400">等待蓝军立论完毕后介入...</p>
+                <p class="text-slate-500 text-xs mt-2">Stage 3 敬请期待</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div class="text-center mt-8">
+        <!-- 推进按钮（初始隐藏） -->
+        <div id="nextStepBtnContainer" class="text-center mt-8 hidden">
           <button 
             onclick="renderExecutiveBrief()"
-            class="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-4 px-8 rounded-lg transition-all inline-flex items-center gap-2"
+            class="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-4 px-8 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl inline-flex items-center gap-2"
           >
             <span>进入高管决策内参</span>
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -383,6 +397,92 @@ function renderRedBlueArena() {
       </div>
     </div>
   `;
+
+  // 调用蓝军 API 并渲染结果
+  await fetchBlueTeamAnalysis();
+}
+
+// 调用蓝军 API（Kimi）
+async function fetchBlueTeamAnalysis() {
+  try {
+    const response = await fetch('/api/blue-team', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        company: companyName,
+        scenario: selectedScenario,
+        intelligenceData: intelligenceData
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error('蓝军 API 请求失败');
+    }
+
+    const data = await response.json();
+    
+    // 渲染蓝军分析结果（带打字机效果）
+    renderBlueTeamResult(data.analysis);
+    
+    // 显示下一步按钮
+    document.getElementById('nextStepBtnContainer').classList.remove('hidden');
+    
+  } catch (error) {
+    console.error('蓝军分析失败:', error);
+    document.getElementById('blueTeamContent').innerHTML = `
+      <div class="text-center py-20">
+        <p class="text-red-400 text-lg mb-4">⚠️ 蓝军分析失败</p>
+        <p class="text-slate-400 mb-6">${error.message}</p>
+        <button 
+          onclick="renderIntelligencePage()"
+          class="bg-slate-700 hover:bg-slate-600 text-white font-semibold py-3 px-6 rounded-lg transition-all"
+        >
+          返回情报侦察
+        </button>
+      </div>
+    `;
+  }
+}
+
+// 渲染蓝军分析结果（打字机效果）
+function renderBlueTeamResult(analysisText) {
+  const container = document.getElementById('blueTeamContent');
+  
+  // 直接优雅显示（打字机效果可选，这里先用简洁方式）
+  const formattedText = analysisText
+    .split('\n')
+    .map(line => {
+      line = line.trim();
+      if (!line) return '<div class="h-3"></div>'; // 空行
+      if (line.startsWith('【') && line.includes('】')) {
+        // 维度标题
+        return `<h4 class="text-base font-bold text-blue-300 mt-6 mb-3">${line}</h4>`;
+      } else if (/^\d+\./.test(line)) {
+        // 编号列表
+        return `<p class="text-sm text-slate-300 mb-2 pl-4">${line}</p>`;
+      } else {
+        // 普通段落
+        return `<p class="text-sm text-slate-300 mb-2">${line}</p>`;
+      }
+    })
+    .join('');
+
+  container.innerHTML = `
+    <div class="prose prose-invert max-w-none">
+      <div class="bg-slate-900/30 p-6 rounded-lg border border-slate-700/50 max-h-[500px] overflow-y-auto">
+        ${formattedText}
+      </div>
+    </div>
+  `;
+  
+  // 添加滚动条美化
+  const scrollContainer = container.querySelector('.overflow-y-auto');
+  if (scrollContainer) {
+    scrollContainer.style.scrollbarWidth = 'thin';
+    scrollContainer.style.scrollbarColor = '#475569 #1e293b';
+  }
 }
 
 // 渲染高管决策内参（状态 3）
