@@ -5,6 +5,7 @@ import { serveStatic } from 'hono/cloudflare-workers'
 type Bindings = {
   SERPER_API_KEY: string;
   MOONSHOT_API_KEY: string;
+  SILICONFLOW_API_KEY: string;
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
@@ -41,6 +42,9 @@ app.get('/', (c) => {
             }
           }
         </script>
+        
+        <!-- Chart.js CDN -->
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
         
         <!-- 自定义样式 -->
         <link href="/static/style.css" rel="stylesheet">
@@ -242,6 +246,137 @@ ${intelligenceData.pain_points?.results?.slice(0, 3).map((item: any, i: number) 
     console.error('蓝军分析失败:', error)
     return c.json({ 
       error: '蓝军分析失败', 
+      message: error.message 
+    }, 500)
+  }
+})
+
+// 红军分析接口 (DeepSeek-V3 API + 强 JSON 输出)
+app.post('/api/red-team', async (c) => {
+  try {
+    const { company, scenario, intelligenceData, blueTeamAnalysis } = await c.req.json()
+    
+    if (!company || !scenario || !intelligenceData || !blueTeamAnalysis) {
+      return c.json({ error: '缺少必要参数' }, 400)
+    }
+
+    const apiKey = c.env.SILICONFLOW_API_KEY
+    
+    if (!apiKey) {
+      return c.json({ error: '未配置 SILICONFLOW_API_KEY' }, 500)
+    }
+
+    // 构建上下文（搜索数据 + 蓝军结论）
+    const contextSummary = `
+【公司名称】${company}
+【分析场景】${scenario}
+
+【搜索情报数据摘要】
+宏观市场规模：${intelligenceData.market_scale?.results?.[0]?.title || '暂无'}
+产业链供应商：${intelligenceData.supply_chain?.results?.[0]?.title || '暂无'}
+竞争对手分析：${intelligenceData.competitors?.results?.[0]?.title || '暂无'}
+客户痛点洞察：${intelligenceData.pain_points?.results?.[0]?.title || '暂无'}
+
+【蓝军（产业链专家）的立论】
+${blueTeamAnalysis}
+    `.trim()
+
+    // 系统提示词（极值风控总监 + 强制 JSON 输出）
+    const systemPrompt = `你是一位极度谨慎的风控总监（红军），负责对蓝军的乐观分析进行冷酷的风险拷问。
+
+【关键任务】
+1. 对蓝军结论提出极值风险警告（red_team_critique）
+2. 整合双方观点，输出高管决策内参（executive_summary）
+3. 生成 MBB 商业沙盘图表数据（charts_data）
+
+【输出格式要求】
+你必须且只能输出以下严格的 JSON 格式，绝不可包含任何 Markdown 标记、代码块或其他文本：
+
+{
+  "red_team_critique": "作为红军风控总监，对蓝军结论的一段冷酷反驳与极值风险提示（200-300字）。",
+  "executive_summary": {
+    "money_flow": "钱往哪流的结论（分析资金流向和价值链，100-150字）",
+    "pain_points": "痛点在哪的结论（识别核心痛点和卡点，100-150字）",
+    "leverage": "杠杆在哪的结论（找到战略杠杆点和突破口，100-150字）"
+  },
+  "charts_data": {
+    "radar": [
+      {"subject": "技术壁垒", "A": 90, "B": 60, "fullMark": 100},
+      {"subject": "成本控制", "A": 70, "B": 85, "fullMark": 100},
+      {"subject": "商业化能力", "A": 80, "B": 70, "fullMark": 100},
+      {"subject": "品牌影响力", "A": 60, "B": 75, "fullMark": 100},
+      {"subject": "渠道覆盖", "A": 75, "B": 65, "fullMark": 100}
+    ],
+    "funnel": [
+      {"name": "接触客户", "value": 100},
+      {"name": "意向测试", "value": 40},
+      {"name": "算账卡点", "value": 15},
+      {"name": "最终复购", "value": 5}
+    ],
+    "bar": [
+      {"name": "上游硬件", "value": 30},
+      {"name": "核心算法", "value": 50},
+      {"name": "下游集成", "value": 20}
+    ]
+  }
+}
+
+【重要】
+- radar 中 A 代表目标公司，B 代表行业平均水平
+- funnel 代表客户转化漏斗，value 必须递减
+- bar 代表价值链分布或市场规模
+- 所有数据必须基于搜索情报和蓝军分析进行合理推断`
+
+    // 调用 DeepSeek API (SiliconFlow)
+    const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'deepseek-ai/DeepSeek-V3',
+        messages: [
+          {
+            role: 'system',
+            content: systemPrompt
+          },
+          {
+            role: 'user',
+            content: contextSummary
+          }
+        ],
+        temperature: 0.3,
+        max_tokens: 3000,
+        response_format: { type: 'json_object' }
+      })
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+      throw new Error(`DeepSeek API 请求失败: ${response.status} - ${errorText}`)
+    }
+
+    const data = await response.json()
+    
+    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      throw new Error('DeepSeek API 返回数据格式异常')
+    }
+
+    // 解析 JSON 输出
+    let analysisResult
+    try {
+      analysisResult = JSON.parse(data.choices[0].message.content)
+    } catch (parseError) {
+      throw new Error('DeepSeek 返回的内容不是有效的 JSON 格式')
+    }
+
+    return c.json(analysisResult)
+
+  } catch (error: any) {
+    console.error('红军分析失败:', error)
+    return c.json({ 
+      error: '红军分析失败', 
       message: error.message 
     }, 500)
   }

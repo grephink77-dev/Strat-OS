@@ -6,6 +6,8 @@ let currentStep = 0; // 0: 首页, 1: 情报侦察, 2: 红蓝竞技场, 3: 高�
 let companyName = '';
 let selectedScenario = '';
 let intelligenceData = null;
+let blueTeamAnalysis = null;
+let redTeamData = null;
 
 // 9个分析场景选项
 const scenarios = [
@@ -221,26 +223,22 @@ function renderIntelligenceGrid(data) {
   
   const dimensions = [
     { 
-      title: '📊 宏观市场规模', 
-      icon: '📊',
+      title: '宏观市场规模', 
       data: data.market_scale,
       color: 'from-blue-500/20 to-blue-600/20 border-blue-500/30'
     },
     { 
-      title: '🏭 产业链供应商', 
-      icon: '🏭',
+      title: '产业链供应商', 
       data: data.supply_chain,
       color: 'from-purple-500/20 to-purple-600/20 border-purple-500/30'
     },
     { 
-      title: '⚔️ 竞争对手分析', 
-      icon: '⚔️',
+      title: '竞争对手分析', 
       data: data.competitors,
       color: 'from-orange-500/20 to-orange-600/20 border-orange-500/30'
     },
     { 
-      title: '💡 客户痛点洞察', 
-      icon: '💡',
+      title: '客户痛点洞察', 
       data: data.pain_points,
       color: 'from-green-500/20 to-green-600/20 border-green-500/30'
     }
@@ -249,7 +247,6 @@ function renderIntelligenceGrid(data) {
   gridContainer.innerHTML = dimensions.map(dim => `
     <div class="bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-slate-700 shadow-lg hover:shadow-xl transition-all">
       <div class="flex items-center gap-3 mb-4 pb-3 border-b border-slate-700">
-        <span class="text-3xl">${dim.icon}</span>
         <h3 class="text-lg font-bold text-white">${dim.title}</h3>
       </div>
       
@@ -368,15 +365,19 @@ async function renderRedBlueArena() {
                 <p class="text-sm text-slate-400">风控总监 (DeepSeek)</p>
               </div>
             </div>
-            <div class="flex items-center justify-center py-20">
-              <div class="text-center">
-                <div class="inline-block animate-pulse">
-                  <div class="w-16 h-16 bg-red-500/10 rounded-lg flex items-center justify-center mb-4">
-                    <span class="text-3xl">⏳</span>
+            
+            <!-- 红军分析内容区 -->
+            <div id="redTeamContent" class="min-h-[400px]">
+              <div class="flex items-center justify-center py-20">
+                <div class="text-center">
+                  <div class="inline-block animate-pulse">
+                    <div class="w-16 h-16 bg-red-500/10 rounded-lg flex items-center justify-center mb-4">
+                      <span class="text-3xl">⏳</span>
+                    </div>
                   </div>
+                  <p class="text-slate-400">等待蓝军立论完毕后介入...</p>
+                  <p class="text-slate-500 text-xs mt-2">正在调用 DeepSeek 引擎...</p>
                 </div>
-                <p class="text-slate-400">等待蓝军立论完毕后介入...</p>
-                <p class="text-slate-500 text-xs mt-2">Stage 3 敬请期待</p>
               </div>
             </div>
           </div>
@@ -423,11 +424,14 @@ async function fetchBlueTeamAnalysis() {
 
     const data = await response.json();
     
-    // 渲染蓝军分析结果（带打字机效果）
+    // 保存蓝军分析结果
+    blueTeamAnalysis = data.analysis;
+    
+    // 渲染蓝军分析结果
     renderBlueTeamResult(data.analysis);
     
-    // 显示下一步按钮
-    document.getElementById('nextStepBtnContainer').classList.remove('hidden');
+    // 自动触发红军分析
+    await fetchRedTeamAnalysis();
     
   } catch (error) {
     console.error('蓝军分析失败:', error);
@@ -485,40 +489,165 @@ function renderBlueTeamResult(analysisText) {
   }
 }
 
-// 渲染高管决策内参（状态 3）
-function renderExecutiveBrief() {
+// 调用红军 API（DeepSeek-V3）
+async function fetchRedTeamAnalysis() {
+  try {
+    const response = await fetch('/api/red-team', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        company: companyName,
+        scenario: selectedScenario,
+        intelligenceData: intelligenceData,
+        blueTeamAnalysis: blueTeamAnalysis
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error('红军 API 请求失败');
+    }
+
+    const data = await response.json();
+    redTeamData = data;
+    
+    // 渲染红军分析结果
+    renderRedTeamResult(data.red_team_critique);
+    
+    // 显示"进入高管内参"按钮
+    document.getElementById('nextStepBtnContainer').classList.remove('hidden');
+    document.getElementById('nextStepBtnContainer').innerHTML = `
+      <button 
+        onclick="renderExecutiveBriefWithData()"
+        class="bg-teal-500 hover:bg-teal-600 text-white font-semibold py-4 px-8 rounded-lg transition-all duration-200 shadow-lg hover:shadow-xl inline-flex items-center gap-2"
+      >
+        <span>进入高管决策内参</span>
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+        </svg>
+      </button>
+    `;
+    
+  } catch (error) {
+    console.error('红军分析失败:', error);
+    const redTeamContent = document.getElementById('redTeamContent');
+    if (redTeamContent) {
+      redTeamContent.innerHTML = `
+        <div class="text-center py-20">
+          <p class="text-red-400 text-lg mb-4">⚠️ 红军分析失败</p>
+          <p class="text-slate-400 mb-6">${error.message}</p>
+        </div>
+      `;
+    }
+  }
+}
+
+// 渲染红军分析结果
+function renderRedTeamResult(critiqueText) {
+  const container = document.getElementById('redTeamContent');
+  if (!container) return;
+  
+  container.innerHTML = `
+    <div class="prose prose-invert max-w-none">
+      <div class="bg-slate-900/30 p-6 rounded-lg border border-slate-700/50 max-h-[500px] overflow-y-auto">
+        <p class="text-sm text-slate-300 leading-relaxed">${critiqueText}</p>
+      </div>
+    </div>
+  `;
+  
+  // 添加滚动条美化
+  const scrollContainer = container.querySelector('.overflow-y-auto');
+  if (scrollContainer) {
+    scrollContainer.style.scrollbarWidth = 'thin';
+    scrollContainer.style.scrollbarColor = '#475569 #1e293b';
+  }
+}
+
+// 渲染高管决策内参（状态 3）- 带数据版本
+function renderExecutiveBriefWithData() {
   currentStep = 3;
   const app = document.getElementById('app');
+  
+  if (!redTeamData || !redTeamData.executive_summary) {
+    alert('数据加载失败，请重试');
+    return;
+  }
+
+  const { executive_summary, charts_data } = redTeamData;
   
   app.innerHTML = `
     <div class="min-h-screen bg-[#051C2C] py-8 px-4">
       ${renderStepper(3)}
 
-      <div class="max-w-5xl mx-auto mt-12">
+      <div class="max-w-6xl mx-auto mt-12">
         <div class="text-center mb-8">
           <h2 class="text-3xl font-bold text-white mb-2">高管决策内参</h2>
-          <p class="text-slate-400">Executive Strategic Brief</p>
+          <p class="text-slate-400">Executive Strategic Brief · ${companyName} · ${selectedScenario}</p>
         </div>
 
-        <div class="space-y-6">
-          <!-- 三大关键维度 -->
-          ${['💰 钱往哪流', '🎯 痛点在哪', '🔧 杠杆在哪'].map(title => `
-            <div class="bg-slate-800/50 backdrop-blur-sm p-8 rounded-xl border border-slate-700 shadow-lg">
-              <h3 class="text-2xl font-bold text-teal-400 mb-4">${title}</h3>
-              <div class="bg-slate-900/50 p-6 rounded-lg border border-slate-700/50">
-                <div class="flex items-center justify-center py-12">
-                  <div class="text-center">
-                    <div class="inline-block animate-pulse">
-                      <div class="w-16 h-16 bg-slate-700 rounded-lg mb-4"></div>
-                    </div>
-                    <p class="text-slate-400">正在整合多源情报...</p>
-                  </div>
-                </div>
+        <!-- 上层：三大灵魂拷问 -->
+        <div class="grid grid-cols-3 gap-6 mb-12">
+          <!-- 钱往哪流 -->
+          <div class="bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-teal-500/30 shadow-lg hover:shadow-xl transition-all">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 bg-teal-500/20 rounded-lg flex items-center justify-center">
+                <span class="text-2xl">💰</span>
               </div>
+              <h3 class="text-xl font-bold text-teal-400">钱往哪流</h3>
             </div>
-          `).join('')}
+            <p class="text-sm text-slate-300 leading-relaxed">${executive_summary.money_flow}</p>
+          </div>
+
+          <!-- 痛点在哪 -->
+          <div class="bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-orange-500/30 shadow-lg hover:shadow-xl transition-all">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 bg-orange-500/20 rounded-lg flex items-center justify-center">
+                <span class="text-2xl">🎯</span>
+              </div>
+              <h3 class="text-xl font-bold text-orange-400">痛点在哪</h3>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">${executive_summary.pain_points}</p>
+          </div>
+
+          <!-- 杠杆在哪 -->
+          <div class="bg-slate-800/50 backdrop-blur-sm p-6 rounded-xl border border-purple-500/30 shadow-lg hover:shadow-xl transition-all">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-12 h-12 bg-purple-500/20 rounded-lg flex items-center justify-center">
+                <span class="text-2xl">🔧</span>
+              </div>
+              <h3 class="text-xl font-bold text-purple-400">杠杆在哪</h3>
+            </div>
+            <p class="text-sm text-slate-300 leading-relaxed">${executive_summary.leverage}</p>
+          </div>
         </div>
 
+        <!-- 下层：MBB 商业沙盘图表 -->
+        <div class="bg-slate-800/50 backdrop-blur-sm p-8 rounded-xl border border-slate-700 shadow-lg">
+          <h3 class="text-2xl font-bold text-white mb-6 text-center">MBB 商业沙盘 · 数据可视化</h3>
+          
+          <div class="grid grid-cols-3 gap-6">
+            <!-- 雷达图 -->
+            <div class="bg-slate-900/50 p-6 rounded-lg border border-slate-700/50">
+              <h4 class="text-sm font-bold text-slate-300 mb-4 text-center">竞争维度对比</h4>
+              <canvas id="radarChart" width="300" height="300"></canvas>
+            </div>
+
+            <!-- 漏斗图（用柱状图模拟） -->
+            <div class="bg-slate-900/50 p-6 rounded-lg border border-slate-700/50">
+              <h4 class="text-sm font-bold text-slate-300 mb-4 text-center">客户转化漏斗</h4>
+              <canvas id="funnelChart" width="300" height="300"></canvas>
+            </div>
+
+            <!-- 柱状图 -->
+            <div class="bg-slate-900/50 p-6 rounded-lg border border-slate-700/50">
+              <h4 class="text-sm font-bold text-slate-300 mb-4 text-center">价值链分布</h4>
+              <canvas id="barChart" width="300" height="300"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 返回首页按钮 -->
         <div class="text-center mt-8">
           <button 
             onclick="renderHomePage()"
@@ -533,6 +662,141 @@ function renderExecutiveBrief() {
       </div>
     </div>
   `;
+
+  // 渲染所有图表
+  setTimeout(() => {
+    renderCharts(charts_data);
+  }, 100);
+}
+
+// 渲染 Chart.js 图表
+function renderCharts(chartsData) {
+  if (!chartsData) return;
+
+  // 通用配置：深色主题 + 麦肯锡绿
+  const darkThemeOptions = {
+    responsive: true,
+    maintainAspectRatio: true,
+    plugins: {
+      legend: {
+        labels: {
+          color: '#cbd5e1',
+          font: { size: 11 }
+        }
+      }
+    },
+    scales: {
+      r: { // 雷达图专用
+        ticks: { 
+          color: '#94a3b8',
+          backdropColor: 'transparent'
+        },
+        grid: { color: '#475569' },
+        pointLabels: { 
+          color: '#cbd5e1',
+          font: { size: 11 }
+        }
+      },
+      x: {
+        ticks: { color: '#cbd5e1', font: { size: 11 } },
+        grid: { color: '#475569' }
+      },
+      y: {
+        ticks: { color: '#cbd5e1', font: { size: 11 } },
+        grid: { color: '#475569' }
+      }
+    }
+  };
+
+  // 1. 雷达图（竞争维度对比）
+  try {
+    const radarCtx = document.getElementById('radarChart').getContext('2d');
+    new Chart(radarCtx, {
+      type: 'radar',
+      data: {
+        labels: chartsData.radar.map(d => d.subject),
+        datasets: [
+          {
+            label: '目标公司',
+            data: chartsData.radar.map(d => d.A),
+            backgroundColor: 'rgba(0, 166, 166, 0.2)',
+            borderColor: '#00A6A6',
+            borderWidth: 2,
+            pointBackgroundColor: '#00A6A6'
+          },
+          {
+            label: '行业平均',
+            data: chartsData.radar.map(d => d.B),
+            backgroundColor: 'rgba(148, 163, 184, 0.2)',
+            borderColor: '#94a3b8',
+            borderWidth: 2,
+            pointBackgroundColor: '#94a3b8'
+          }
+        ]
+      },
+      options: darkThemeOptions
+    });
+  } catch (e) {
+    console.error('雷达图渲染失败:', e);
+  }
+
+  // 2. 漏斗图（用横向柱状图模拟）
+  try {
+    const funnelCtx = document.getElementById('funnelChart').getContext('2d');
+    new Chart(funnelCtx, {
+      type: 'bar',
+      data: {
+        labels: chartsData.funnel.map(d => d.name),
+        datasets: [{
+          label: '转化率 (%)',
+          data: chartsData.funnel.map(d => d.value),
+          backgroundColor: [
+            'rgba(0, 166, 166, 0.8)',
+            'rgba(0, 166, 166, 0.6)',
+            'rgba(0, 166, 166, 0.4)',
+            'rgba(0, 166, 166, 0.2)'
+          ],
+          borderColor: '#00A6A6',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        ...darkThemeOptions,
+        indexAxis: 'y',
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+  } catch (e) {
+    console.error('漏斗图渲染失败:', e);
+  }
+
+  // 3. 柱状图（价值链分布）
+  try {
+    const barCtx = document.getElementById('barChart').getContext('2d');
+    new Chart(barCtx, {
+      type: 'bar',
+      data: {
+        labels: chartsData.bar.map(d => d.name),
+        datasets: [{
+          label: '价值占比 (%)',
+          data: chartsData.bar.map(d => d.value),
+          backgroundColor: '#00A6A6',
+          borderColor: '#00A6A6',
+          borderWidth: 1
+        }]
+      },
+      options: {
+        ...darkThemeOptions,
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    });
+  } catch (e) {
+    console.error('柱状图渲染失败:', e);
+  }
 }
 
 // 页面加载完成后初始化
@@ -546,3 +810,4 @@ if (document.readyState === 'loading') {
 window.renderHomePage = renderHomePage;
 window.renderRedBlueArena = renderRedBlueArena;
 window.renderExecutiveBrief = renderExecutiveBrief;
+window.renderExecutiveBriefWithData = renderExecutiveBriefWithData;
