@@ -47,7 +47,20 @@
   - 优雅链接美化（🔗 查看原文）
   - 居中布局（max-w-6xl mx-auto）
 
-#### 3. **Step 2 & 3: 静态骨架页面**
+#### 3. **Step 2: MoE 红蓝竞技场（Kimi 蓝军分析引擎）** - NEW in v1.1.0
+- **双栏对抗布局**：左蓝军 + 右红军（max-w-5xl mx-auto）
+- **🟦 蓝军（Kimi）- 产业链专家视角**：
+  - 真实 Kimi API (moonshot-v1-8k) 集成
+  - 基于 Step 1 四维度情报数据深度分析
+  - MBB 战略咨询师系统提示词（防幻觉）
+  - 结构化输出：【宏观驱动力】【产业链价值分布】【竞争格局壁垒】【用户痛点】
+  - 优雅格式化渲染（蓝色标题 + 编号列表）
+  - 滚动容器（max-h-500px）
+- **🟥 红军（DeepSeek）- 风控总监视角**：
+  - 等待状态（Stage 3 预告）
+  - Pulse 动画效果
+
+#### 4. **Step 3: 高管决策内参**（静态骨架）
 - **红蓝竞技场**：蓝军（产业链专家）vs 红军（风控总监）
 - **高管决策内参**：三大关键维度骨架
 - Loading 动画占位符
@@ -85,6 +98,7 @@ npm install
 创建 `.dev.vars` 文件：
 ```
 SERPER_API_KEY=your_serper_api_key_here
+MOONSHOT_API_KEY=your_moonshot_api_key_here
 ```
 
 ### 3. 构建项目
@@ -110,6 +124,8 @@ npm run dev:sandbox
 ## 📡 API 接口
 
 ### POST `/api/intelligence`
+**功能**: 四维度并发情报搜索（Serper API）
+
 **请求体：**
 ```json
 {
@@ -134,6 +150,31 @@ npm run dev:sandbox
   "supply_chain": { ... },
   "competitors": { ... },
   "pain_points": { ... }
+}
+```
+
+### POST `/api/blue-team` - NEW in v1.1.0
+**功能**: 蓝军 Kimi 分析引擎
+
+**请求体：**
+```json
+{
+  "company": "宇树科技",
+  "scenario": "市场进入策略",
+  "intelligenceData": {
+    "market_scale": { ... },
+    "supply_chain": { ... },
+    "competitors": { ... },
+    "pain_points": { ... }
+  }
+}
+```
+
+**响应：**
+```json
+{
+  "analysis": "【宏观驱动力】\n1. ...\n2. ...\n\n【产业链价值分布】\n1. ...",
+  "usage": { ... }
 }
 ```
 
