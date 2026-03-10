@@ -13,8 +13,8 @@ const app = new Hono<{ Bindings: Bindings }>()
 // 启用 CORS
 app.use('/api/*', cors())
 
-// 提供静态文件服务
-app.use('/static/*', serveStatic({ root: './public' }))
+// 提供静态文件服务（Cloudflare Pages 部署时从 dist 目录提供）
+app.use('/static/*', serveStatic({ root: './' }))
 
 // 首页路由
 app.get('/', (c) => {
@@ -46,9 +46,10 @@ app.get('/', (c) => {
         <!-- React & ReactDOM CDN -->
         <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
         <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+        <script crossorigin src="https://unpkg.com/prop-types@15.8.1/prop-types.min.js"></script>
         
-        <!-- Recharts CDN -->
-        <script src="https://unpkg.com/recharts@2.10.3/dist/Recharts.js"></script>
+        <!-- Recharts CDN (使用cdnjs) -->
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/recharts/2.5.0/Recharts.js"></script>
         
         <!-- 自定义样式 -->
         <link href="/static/style.css" rel="stylesheet">
