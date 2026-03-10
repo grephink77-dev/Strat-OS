@@ -702,20 +702,6 @@ async function callRedTeam(round) {
       </div>
     `;
   }
-        <div class="flex-1">
-          <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
-          <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
-        </div>
-      </div>
-      <div class="flex-1 bg-red-900/30 border border-red-700 rounded-lg p-4">
-        <div class="flex items-center gap-2 text-red-400 mb-2">
-          ${Icons.alertTriangle}
-          <span class="font-semibold text-sm">红军 API 调用失败</span>
-        </div>
-        <p class="text-red-300 text-xs leading-relaxed font-mono">${error.message}</p>
-      </div>
-    `;
-  }
 }
 
 function displayRedTeamCritique(round, critique) {
