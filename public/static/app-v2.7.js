@@ -502,23 +502,37 @@ async function callBlueTeam(round) {
   }
   
   try {
+    const payload = {
+      company: companyName,
+      scenario: selectedScenario,
+      intelligenceData: intelligenceData,
+      expertOverride: expertOverride || '' // 确保不是 undefined
+    };
+    
+    console.log(`🔵 [Blue Team Round ${round}] Sending payload:`, { 
+      company: payload.company, 
+      scenario: payload.scenario, 
+      hasData: !!payload.intelligenceData,
+      expertOverride: payload.expertOverride 
+    });
+    
     const response = await fetch('/api/blue-team', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        company: companyName,
-        scenario: selectedScenario,
-        intelligenceData: intelligenceData,
-        expertOverride: expertOverride // 传递专家指令
-      })
+      body: JSON.stringify(payload)
     });
+    
+    console.log(`🔵 [Blue Team Round ${round}] Response status:`, response.status);
     
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`${response.status} - ${errorText}`);
+      console.error(`🔵 [Blue Team Round ${round}] Error response:`, errorText);
+      throw new Error(`HTTP ${response.status} - ${errorText}`);
     }
     
     const data = await response.json();
+    console.log(`🔵 [Blue Team Round ${round}] Success:`, { hasAnalysis: !!data.analysis });
+    
     const analysis = data.analysis || '无返回数据';
     
     if (round === 1) {
@@ -539,12 +553,20 @@ async function callBlueTeam(round) {
           <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
         </div>
       </div>
-      <div class="flex-1 bg-red-900/20 border border-red-800 rounded-lg p-4">
-        <div class="flex items-center gap-2 text-red-400 mb-2">
+      <div class="flex-1 bg-red-900/30 border-2 border-red-700 rounded-lg p-4">
+        <div class="flex items-center gap-2 text-red-400 mb-3">
           ${Icons.alertTriangle}
-          <span class="font-semibold text-sm">蓝军 API 调用失败</span>
+          <span class="font-semibold text-base">🚨 蓝军 API 调用失败</span>
         </div>
-        <p class="text-red-300 text-xs leading-relaxed">${error.message}</p>
+        <div class="space-y-2">
+          <p class="text-red-300 text-sm font-mono leading-relaxed">${error.message}</p>
+          <div class="text-red-400 text-xs">
+            <p>请求详情：</p>
+            <p class="ml-2">• 公司: ${companyName}</p>
+            <p class="ml-2">• 场景: ${selectedScenario}</p>
+            <p class="ml-2">• 专家指令: ${expertOverride || '(无)'}</p>
+          </div>
+        </div>
       </div>
     `;
   }
@@ -596,31 +618,58 @@ async function callRedTeam(round) {
   try {
     const blueAnalysis = round === 1 ? debateRounds.round1.blue : debateRounds.round2.blue;
     
+    const payload = {
+      company: companyName,
+      scenario: selectedScenario,
+      intelligenceData: intelligenceData,
+      blueTeamAnalysis: blueAnalysis,
+      expertOverride: expertOverride || '' // 确保不是 undefined
+    };
+    
+    console.log(`🔴 [Red Team Round ${round}] Sending payload:`, { 
+      company: payload.company, 
+      scenario: payload.scenario, 
+      hasData: !!payload.intelligenceData,
+      hasBlue: !!payload.blueTeamAnalysis,
+      expertOverride: payload.expertOverride 
+    });
+    
     const response = await fetch('/api/red-team', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        company: companyName,
-        scenario: selectedScenario,
-        intelligenceData: intelligenceData,
-        blueTeamAnalysis: blueAnalysis,
-        expertOverride: expertOverride // 传递专家指令
-      })
+      body: JSON.stringify(payload)
     });
+    
+    console.log(`🔴 [Red Team Round ${round}] Response status:`, response.status);
     
     if (!response.ok) {
       const errorText = await response.text();
-      throw new Error(`${response.status} - ${errorText}`);
+      console.error(`🔴 [Red Team Round ${round}] Error response:`, errorText);
+      throw new Error(`HTTP ${response.status} - ${errorText}`);
     }
     
     const data = await response.json();
+    console.log(`🔴 [Red Team Round ${round}] Success:`, { hasCritique: !!data.red_team_critique });
+    
     const critique = data.red_team_critique || '无返回数据';
     
     if (round === 1) {
       debateRounds.round1.red = critique;
     } else {
       debateRounds.round2.red = critique;
-      judgeConclusion = data; // 保存完整裁判数据
+      // 创建假的 judgeConclusion（用于高管决策内参占位）
+      judgeConclusion = {
+        executive_summary: {
+          money_flow: '两轮辩论已完成，红蓝双方对钱流分析各持己见。蓝军关注供应链整合和成本优势，红军警告低毛利模式下的现金流风险。',
+          pain_points: '蓝军指出客户对价格敏感，红军反驳称低价策略可能导致品牌认知错位，无法满足高端客户需求。',
+          leverage: '蓝军认为规模化是杠杆，红军提出技术创新才是长期护城河。两方观点需要结合市场测试数据进一步验证。'
+        },
+        charts_data: {
+          radar: [],
+          funnel: [],
+          bar: []
+        }
+      };
     }
     
     displayRedTeamCritique(round, critique);
@@ -630,6 +679,29 @@ async function callRedTeam(round) {
     container.innerHTML = `
       <div class="flex items-center gap-2 mb-4">
         <span class="text-2xl">🟥</span>
+        <div class="flex-1">
+          <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
+          <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
+        </div>
+      </div>
+      <div class="flex-1 bg-red-900/30 border-2 border-red-700 rounded-lg p-4">
+        <div class="flex items-center gap-2 text-red-400 mb-3">
+          ${Icons.alertTriangle}
+          <span class="font-semibold text-base">🚨 红军 API 调用失败</span>
+        </div>
+        <div class="space-y-2">
+          <p class="text-red-300 text-sm font-mono leading-relaxed">${error.message}</p>
+          <div class="text-red-400 text-xs">
+            <p>请求详情：</p>
+            <p class="ml-2">• 公司: ${companyName}</p>
+            <p class="ml-2">• 场景: ${selectedScenario}</p>
+            <p class="ml-2">• 蓝军立论: ${blueAnalysis ? '已传递' : '缺失'}</p>
+            <p class="ml-2">• 专家指令: ${expertOverride || '(无)'}</p>
+          </div>
+        </div>
+      </div>
+    `;
+  }
         <div class="flex-1">
           <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>

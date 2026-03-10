@@ -154,17 +154,15 @@ app.get('/api/health', (c) => {
 // 蓝军分析接口 (Kimi API)
 app.post('/api/blue-team', async (c) => {
   try {
-    const { company, scenario, intelligenceData, expertOverride } = await c.req.json()
+    const body = await c.req.json()
+    const { company, scenario, intelligenceData, expertOverride = '' } = body
     
     if (!company || !scenario || !intelligenceData) {
-      return c.json({ error: '缺少必要参数' }, 400)
+      return c.json({ error: '缺少必要参数', received: { company, scenario, hasData: !!intelligenceData, expertOverride } }, 400)
     }
 
-    const apiKey = c.env.MOONSHOT_API_KEY
-    
-    if (!apiKey) {
-      return c.json({ error: '未配置 MOONSHOT_API_KEY' }, 500)
-    }
+    // 硬编码 Moonshot API Key（防止环境变量丢失）
+    const apiKey = 'sk-CrXgoRk26AxC9PZJz8llMqrmItqZgMzS5N6676aqNCdan86R'
 
     // 构建搜索数据摘要（传递给 Kimi 作为上下文）
     let contextSummary = `
@@ -279,10 +277,14 @@ ${intelligenceData.pain_points?.results?.slice(0, 3).map((item: any, i: number) 
 // 红军分析接口 (DeepSeek-V3 API + 强 JSON 输出)
 app.post('/api/red-team', async (c) => {
   try {
-    const { company, scenario, intelligenceData, blueTeamAnalysis, expertOverride } = await c.req.json()
+    const body = await c.req.json()
+    const { company, scenario, intelligenceData, blueTeamAnalysis, expertOverride = '' } = body
     
     if (!company || !scenario || !intelligenceData || !blueTeamAnalysis) {
-      return c.json({ error: '缺少必要参数' }, 400)
+      return c.json({ 
+        error: '缺少必要参数', 
+        received: { company, scenario, hasData: !!intelligenceData, hasBlue: !!blueTeamAnalysis, expertOverride } 
+      }, 400)
     }
 
     // 硬编码 SiliconFlow API Key（确保可用）
@@ -395,6 +397,7 @@ ${blueTeamAnalysis}
 
     if (!response.ok) {
       const errorText = await response.text()
+      console.error('❌ [Red Team] API Error:', response.status, errorText)
       throw new Error(`DeepSeek API 请求失败: ${response.status} - ${errorText}`)
     }
 
@@ -404,49 +407,15 @@ ${blueTeamAnalysis}
       throw new Error('DeepSeek API 返回数据格式异常')
     }
 
-    // 鲁棒性 JSON 清洗函数
-    const cleanJsonString = (rawContent: string): string => {
-      let cleaned = rawContent.trim()
-      
-      // 1. 移除 Markdown 代码块标记（```json 和 ```）
-      cleaned = cleaned.replace(/^```json\s*/i, '')
-      cleaned = cleaned.replace(/^```\s*/i, '')
-      cleaned = cleaned.replace(/\s*```$/i, '')
-      
-      // 2. 提取第一个 { 和最后一个 } 之间的内容
-      const firstBrace = cleaned.indexOf('{')
-      const lastBrace = cleaned.lastIndexOf('}')
-      
-      if (firstBrace === -1 || lastBrace === -1 || firstBrace >= lastBrace) {
-        throw new Error('无法在返回内容中找到有效的 JSON 结构')
-      }
-      
-      cleaned = cleaned.substring(firstBrace, lastBrace + 1)
-      
-      return cleaned
-    }
+    // 直接返回纯文本分析（金字塔结构）
+    const critique = data.choices[0].message.content || '无返回数据'
+    
+    console.log('✅ [Red Team] Success, critique length:', critique.length)
 
-    // 解析 JSON 输出（带清洗）
-    let analysisResult
-    try {
-      const rawContent = data.choices[0].message.content
-      const cleanedJson = cleanJsonString(rawContent)
-      analysisResult = JSON.parse(cleanedJson)
-      
-      // 验证必需字段
-      if (!analysisResult.red_team_critique || 
-          !analysisResult.executive_summary || 
-          !analysisResult.charts_data) {
-        throw new Error('JSON 结构不完整，缺少必需字段')
-      }
-      
-    } catch (parseError: any) {
-      console.error('JSON 解析失败:', parseError)
-      console.error('原始内容:', data.choices[0].message.content)
-      throw new Error(`DeepSeek 返回的内容解析失败: ${parseError.message}`)
-    }
-
-    return c.json(analysisResult)
+    return c.json({ 
+      red_team_critique: critique,
+      usage: data.usage || {}
+    })
 
   } catch (error: any) {
     console.error('红军分析失败:', error)
