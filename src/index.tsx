@@ -193,36 +193,38 @@ ${intelligenceData.pain_points?.results?.slice(0, 3).map((item: any, i: number) 
 ).join('\n') || '暂无数据'}
     `.trim()
 
-    // 系统提示词（强制金字塔结构 + 专家干预追踪）
-    const systemPrompt = `你是一位顶尖商业顾问（蓝军），必须严格按照以下格式输出，绝对不能改变结构：
+    // 系统提示词（强制金字塔结构 + 专家干预追踪 + 清洗警告）
+    const systemPrompt = `你是一位顶尖商业顾问（蓝军），必须严格按照以下格式输出：
 
-【核心总论点】：（用极其犀利、概括性的一句话，表明你的总体判断）
+【核心总论点】：宇树科技应以XX策略进入市场
 
-【分论点 1】：（分论点标题）
+【分论点 1】：降低成本提升竞争力
 
-（底层事实/数据支撑 1）
+- 核心零部件采购价格同比下降15%，显著降低生产成本
+- 规模化生产后单位成本预计再降20%，形成价格优势
 
-（底层事实/数据支撑 2）
+【分论点 2】：加速供应链整合
 
-【分论点 2】：（分论点标题）
+- 与3家头部供应商签订战略协议，保障关键物料稳定供应
+- 建立备用供应商体系，降低供应链断裂风险
 
-（底层事实/数据支撑 1）
+【分论点 3】：精准定位目标客户
 
-（底层事实/数据支撑 2）
-
-【分论点 3】：（分论点标题）
-
-（底层事实/数据支撑 1）
-
-（底层事实/数据支撑 2）
+- B端客户对性价比敏感度高达80%，价格是决策核心因素
+- C端市场需求年增长率达35%，存在巨大增量空间
 
 【关键要求】
 1. 核心总论点必须是极度精炼的判断（不超过25字）
-2. 每个分论点包含一个标题（10字以内）+ 2个数据支撑（每个50-80字）
+2. 每个分论点包含一个标题（10字以内）+ 2条数据支撑（每条用 - 开头，50-80字）
 3. 必须基于搜索数据，禁止照抄新闻原文
 4. 文字必须极度精简，禁止冗余
 5. 严格按照【】标记格式，保持换行清晰
-${expertOverride ? '\n6. 【专家干预追踪】当你的某个分论点或底层事实是因为专家的干预而发生改变或重点推演时，请务必在该行文字的最前面加上 【专家响应】： 这五个字作为标识' : ''}`
+${expertOverride ? '\n6. 【专家干预追踪】当你的某个分论点或底层事实是因为专家的干预而发生改变或重点推演时，请务必在该行文字的最前面加上 【专家响应】： 这五个字作为标识' : ''}
+
+⚠️ 【输出清洗警告】：
+- 绝对不允许在输出中出现 "（底层事实/数据支撑 1）"、"（分论点标题）" 等占位符文字！
+- 每条论据直接用 "-" 开头，不要加任何前缀说明！
+- 不要输出任何提示说明或格式注释！`
 
     // 调用 Kimi API
     const response = await fetch('https://api.moonshot.cn/v1/chat/completions', {
@@ -307,36 +309,38 @@ ${expertOverride ? `\n【专家干预指令】${expertOverride}\n` : ''}
 ${blueTeamAnalysis}
     `.trim()
 
-    // 系统提示词（强制金字塔结构 + 对阵反驳 + 专家干预追踪）
-    const systemPrompt = `你是一位极度谨慎的风控总监（红军），必须严格按照以下格式输出，绝对不能改变结构：
+    // 系统提示词（强制金字塔结构 + 对阵反驳 + 专家干预追踪 + 清洗警告）
+    const systemPrompt = `你是一位极度谨慎的风控总监（红军），必须严格按照以下格式输出：
 
-【核心总论点】：（直接指出蓝军结论的致命缺陷，用极其犀利的一句话概括）
+【核心总论点】：蓝军低估了供应链风险，市场进入时机不成熟
 
-【分论点 1】：（分论点标题）
+【分论点 1】：成本假设过于乐观
 
-（底层事实/数据支撑 1 - 必须用"蓝军认为X，但实际业务中Y"的对抗句式）
+- 蓝军认为成本下降30%，但实际业务中原材料价格波动率达45%，成本预测存在重大偏差
+- 历史数据显示，类似项目的成本超支率平均为60%，蓝军未考虑不可预见费用
 
-（底层事实/数据支撑 2 - 提出具体风险案例）
+【分论点 2】：供应链稳定性堪忧
 
-【分论点 2】：（分论点标题）
+- 关键零部件依赖单一供应商，一旦断供将导致生产线停滞，损失可达每日500万
+- 备用供应商认证周期长达6个月，无法应对突发供应链危机
 
-（底层事实/数据支撑 1）
+【分论点 3】：市场需求被高估
 
-（底层事实/数据支撑 2）
-
-【分论点 3】：（分论点标题）
-
-（底层事实/数据支撑 1）
-
-（底层事实/数据支撑 2）
+- B端客户虽然价格敏感，但更看重产品稳定性和售后服务，价格优势未必能转化为订单
+- C端市场增长率35%主要集中在高端产品，低价策略难以切入目标客群
 
 【关键要求】
 1. 核心总论点必须是极度精炼的反驳判断（不超过25字）
-2. 每个分论点包含一个标题（10字以内）+ 2个数据支撑（每个50-80字）
+2. 每个分论点包含一个标题（10字以内）+ 2条数据支撑（每条用 - 开头，50-80字）
 3. 至少一个分论点必须使用"蓝军认为X，但实际业务中Y"的对抗句式
 4. 文字必须极度精简，禁止冗余
 5. 严格按照【】标记格式，保持换行清晰
-${expertOverride ? '\n6. 【专家干预追踪】当你的某个分论点或底层事实是因为专家的干预而发生改变或重点推演时，请务必在该行文字的最前面加上 【专家响应】： 这五个字作为标识' : ''}`
+${expertOverride ? '\n6. 【专家干预追踪】当你的某个分论点或底层事实是因为专家的干预而发生改变或重点推演时，请务必在该行文字的最前面加上 【专家响应】： 这五个字作为标识' : ''}
+
+⚠️ 【输出清洗警告】：
+- 绝对不允许在输出中出现 "（底层事实/数据支撑 1）"、"必须用...对抗句式" 等占位符文字！
+- 每条论据直接用 "-" 开头，不要加任何前缀说明！
+- 不要输出任何提示说明或格式注释！`
 
     // 调用 DeepSeek API (SiliconFlow) - 使用硬编码 API Key
     const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
@@ -500,27 +504,41 @@ ${debateTranscript}
       throw new Error('DeepSeek API 返回数据格式异常')
     }
 
-    // 鲁棒性 JSON 清洗
+    // 🚨 强化 JSON 清洗（防止 Markdown 污染）
     const cleanJsonString = (rawContent: string): string => {
       let cleaned = rawContent.trim()
-      cleaned = cleaned.replace(/^```json\s*/i, '')
-      cleaned = cleaned.replace(/^```\s*/i, '')
-      cleaned = cleaned.replace(/\s*```$/i, '')
       
+      // 移除所有 Markdown 代码块标记（包括带换行的）
+      cleaned = cleaned.replace(/```json\n?/gi, '')
+      cleaned = cleaned.replace(/```\n?/g, '')
+      cleaned = cleaned.replace(/^`+|`+$/g, '') // 移除首尾反引号
+      
+      // 移除可能的前导文字（如 "Here is the JSON:"）
       const firstBrace = cleaned.indexOf('{')
       const lastBrace = cleaned.lastIndexOf('}')
       
       if (firstBrace === -1 || lastBrace === -1 || firstBrace >= lastBrace) {
+        console.error('❌ JSON 结构异常，原始内容:', rawContent.substring(0, 200))
         throw new Error('无法在返回内容中找到有效的 JSON 结构')
       }
       
-      return cleaned.substring(firstBrace, lastBrace + 1)
+      // 只保留 JSON 部分
+      cleaned = cleaned.substring(firstBrace, lastBrace + 1)
+      
+      // 额外清洗：移除可能的控制字符
+      cleaned = cleaned.replace(/[\u0000-\u001F\u007F-\u009F]/g, '')
+      
+      return cleaned
     }
 
     let judgeResult
     try {
       const rawContent = data.choices[0].message.content
+      console.log('🔍 [Judge] Raw content length:', rawContent.length)
+      
       const cleanedJson = cleanJsonString(rawContent)
+      console.log('🧹 [Judge] Cleaned JSON length:', cleanedJson.length)
+      
       judgeResult = JSON.parse(cleanedJson)
       
       // 验证必需字段
@@ -528,9 +546,15 @@ ${debateTranscript}
         throw new Error('JSON 结构不完整，缺少必需字段')
       }
       
+      console.log('✅ [Judge] JSON 解析成功:', {
+        hasExecutiveSummary: !!judgeResult.executive_summary,
+        hasChartsData: !!judgeResult.charts_data,
+        radarLength: judgeResult.charts_data?.radar?.length || 0
+      })
+      
     } catch (parseError: any) {
-      console.error('JSON 解析失败:', parseError)
-      console.error('原始内容:', data.choices[0].message.content)
+      console.error('❌ [Judge] JSON 解析失败:', parseError)
+      console.error('📄 [Judge] 原始内容前 500 字符:', data.choices[0].message.content.substring(0, 500))
       throw new Error(`DeepSeek 返回的内容解析失败: ${parseError.message}`)
     }
 
