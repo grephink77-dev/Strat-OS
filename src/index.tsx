@@ -56,8 +56,8 @@ app.get('/', (c) => {
     <body class="bg-[#051C2C] text-slate-200 antialiased">
         <div id="app"></div>
         
-        <!-- 应用主脚本 (v2.6 企业级版本) -->
-        <script src="/static/app-v2.6.js"></script>
+        <!-- 应用主脚本 (v2.7 Stage 4 Ultimate) -->
+        <script src="/static/app-v2.7.js"></script>
     </body>
     </html>
   `)
@@ -154,7 +154,7 @@ app.get('/api/health', (c) => {
 // 蓝军分析接口 (Kimi API)
 app.post('/api/blue-team', async (c) => {
   try {
-    const { company, scenario, intelligenceData } = await c.req.json()
+    const { company, scenario, intelligenceData, expertOverride } = await c.req.json()
     
     if (!company || !scenario || !intelligenceData) {
       return c.json({ error: '缺少必要参数' }, 400)
@@ -167,9 +167,10 @@ app.post('/api/blue-team', async (c) => {
     }
 
     // 构建搜索数据摘要（传递给 Kimi 作为上下文）
-    const contextSummary = `
+    let contextSummary = `
 【公司名称】${company}
 【分析场景】${scenario}
+${expertOverride ? `\n【专家干预指令】${expertOverride}\n` : ''}
 
 【搜索情报数据】
 
@@ -194,24 +195,35 @@ ${intelligenceData.pain_points?.results?.slice(0, 3).map((item: any, i: number) 
 ).join('\n') || '暂无数据'}
     `.trim()
 
-    // 系统提示词（金字塔原理 + 结论先行）
-    const systemPrompt = `你是一位顶尖商业顾问（蓝军），采用麦肯锡金字塔原理进行分析。
+    // 系统提示词（强制金字塔结构）
+    const systemPrompt = `你是一位顶尖商业顾问（蓝军），必须严格按照以下格式输出，绝对不能改变结构：
 
-【输出结构要求】
-1. 第一行：一句话核心洞察（20字以内，结论先行）
-2. 接下来：3个支撑论据（每个论据50-80字，基于真实搜索数据）
-3. 禁止照抄新闻原文，必须提炼关键商业逻辑
-4. 禁止输出 Markdown 表格或代码块
-5. 语言精炼、数据驱动、逻辑严密
+【核心总论点】：（用极其犀利、概括性的一句话，表明你的总体判断）
 
-【输出格式示例】
-宇树科技的核心壁垒在于成本控制能力而非技术创新。
+【分论点 1】：（分论点标题）
 
-1. 市场规模：人形机器人市场2024年达到XX亿，但宇树以低价策略（单价X万元）切入消费级市场，而非高端工业场景，这意味着其目标客群对价格敏感度高于技术性能。
+（底层事实/数据支撑 1）
 
-2. 供应链布局：宇树80%核心部件依赖深圳供应链（伺服电机、减速器），成本优势来自本土供应链整合，而非自主研发突破。
+（底层事实/数据支撑 2）
 
-3. 竞争格局：对比Boston Dynamics（单价XX万美元）和Tesla Optimus（预计X万美元），宇树的定价策略显示其在技术壁垒上处于劣势，只能通过极致性价比抢占市场。`
+【分论点 2】：（分论点标题）
+
+（底层事实/数据支撑 1）
+
+（底层事实/数据支撑 2）
+
+【分论点 3】：（分论点标题）
+
+（底层事实/数据支撑 1）
+
+（底层事实/数据支撑 2）
+
+【关键要求】
+1. 核心总论点必须是极度精炼的判断（不超过25字）
+2. 每个分论点包含一个标题（10字以内）+ 2个数据支撑（每个50-80字）
+3. 必须基于搜索数据，禁止照抄新闻原文
+4. 文字必须极度精简，禁止冗余
+5. 严格按照【】标记格式，保持换行清晰`
 
     // 调用 Kimi API
     const response = await fetch('https://api.moonshot.cn/v1/chat/completions', {
@@ -267,7 +279,7 @@ ${intelligenceData.pain_points?.results?.slice(0, 3).map((item: any, i: number) 
 // 红军分析接口 (DeepSeek-V3 API + 强 JSON 输出)
 app.post('/api/red-team', async (c) => {
   try {
-    const { company, scenario, intelligenceData, blueTeamAnalysis } = await c.req.json()
+    const { company, scenario, intelligenceData, blueTeamAnalysis, expertOverride } = await c.req.json()
     
     if (!company || !scenario || !intelligenceData || !blueTeamAnalysis) {
       return c.json({ error: '缺少必要参数' }, 400)
@@ -277,9 +289,10 @@ app.post('/api/red-team', async (c) => {
     const apiKey = 'sk-brhvspeyctwxnpyfnejaagxijotlmjxduenpnamyvqqxzete'
 
     // 构建上下文（搜索数据 + 蓝军结论）
-    const contextSummary = `
+    let contextSummary = `
 【公司名称】${company}
 【分析场景】${scenario}
+${expertOverride ? `\n【专家干预指令】${expertOverride}\n` : ''}
 
 【搜索情报数据摘要】
 宏观市场规模：${intelligenceData.market_scale?.results?.[0]?.title || '暂无'}
@@ -291,35 +304,35 @@ app.post('/api/red-team', async (c) => {
 ${blueTeamAnalysis}
     `.trim()
 
-    // 系统提示词（极值风控 + 对阵反驳格式）
-    const systemPrompt = `你是一位极度谨慎的风控总监（红军），必须直接反驳蓝军观点。
+    // 系统提示词（强制金字塔结构 + 对阵反驳）
+    const systemPrompt = `你是一位极度谨慎的风控总监（红军），必须严格按照以下格式输出，绝对不能改变结构：
 
-【输出结构要求 - 对阵格式】
-采用 "蓝军认为X，但实际业务中Y" 的对抗句式：
+【核心总论点】：（直接指出蓝军结论的致命缺陷，用极其犀利的一句话概括）
 
-1. 第一句：直接指出蓝军结论的致命缺陷（20字以内）
-2. 第二句：用 "蓝军认为..." 复述蓝军核心观点
-3. 第三句：用 "但实际业务中..." 给出相反证据
-4. 最后：提出3个极值风险点（每个30-50字）
+【分论点 1】：（分论点标题）
 
-【输出格式示例】
-蓝军高估了成本控制的护城河价值。
+（底层事实/数据支撑 1 - 必须用"蓝军认为X，但实际业务中Y"的对抗句式）
 
-蓝军认为宇树的核心优势在于供应链成本控制，但实际业务中，低价策略会导致三重死亡陷阱：
+（底层事实/数据支撑 2 - 提出具体风险案例）
 
-1. 价格战陷阱：一旦竞品（如小米、华为）入场，宇树的成本优势将被瞬间抹平，因其无技术专利护城河。
+【分论点 2】：（分论点标题）
 
-2. 现金流危机：消费级机器人需要重度售后支持，低毛利模型下，每台设备的LTV（生命周期价值）可能为负。
+（底层事实/数据支撑 1）
 
-3. 品牌认知错位：低价定位会永久性锁死其在高端市场的天花板，无法切入工业级应用场景。
+（底层事实/数据支撑 2）
 
-【关键任务】
-1. 对蓝军结论提出极值风险警告（red_team_critique）
-2. 整合双方观点，输出高管决策内参（executive_summary）
-3. 生成 MBB 商业沙盘图表数据（charts_data）
+【分论点 3】：（分论点标题）
 
-【JSON 输出格式要求】
-你必须且只能输出以下严格的 JSON 格式，绝不可包含任何 Markdown 标记、代码块或其他文本：
+（底层事实/数据支撑 1）
+
+（底层事实/数据支撑 2）
+
+【关键要求】
+1. 核心总论点必须是极度精炼的反驳判断（不超过25字）
+2. 每个分论点包含一个标题（10字以内）+ 2个数据支撑（每个50-80字）
+3. 至少一个分论点必须使用"蓝军认为X，但实际业务中Y"的对抗句式
+4. 文字必须极度精简，禁止冗余
+5. 严格按照【】标记格式，保持换行清晰
 
 {
   "red_team_critique": "作为红军风控总监，对蓝军结论的一段冷酷反驳与极值风险提示（200-300字）。",

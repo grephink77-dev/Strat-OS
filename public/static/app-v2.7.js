@@ -1,0 +1,863 @@
+// Strat-OS v2.7.0 - Stage 4 Ultimate Evolution
+// UI 细节对齐 + 金字塔结构重塑 + 专家干预引擎
+
+console.log('🚀 [App] Loading Strat-OS v2.7.0 Stage 4...');
+
+// ========== 全局状态管理 ==========
+let currentStep = 0;
+let companyName = '';
+let selectedScenario = '';
+let intelligenceData = null;
+let expertOverride = ''; // 专家干预指令
+
+let debateRounds = {
+  round1: { blue: null, red: null },
+  round2: { blue: null, red: null }
+};
+
+let judgeConclusion = null;
+
+const scenarios = [
+  '市场进入策略',
+  '竞争格局对标', 
+  '并购标的筛查',
+  '单体经济模型分析',
+  '供应链与成本优化',
+  '产品GTM策略',
+  '宏观周期研判',
+  '商业模式诊断',
+  '组织架构与人效评估'
+];
+
+// ========== Lucide Icons SVG 定义（无 Emoji） ==========
+const Icons = {
+  shield: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
+  swords: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+  activity: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+  target: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>`,
+  search: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>`,
+  trendingUp: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>`,
+  alertTriangle: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
+  barChart: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`,
+  dollarSign: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+  link: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`,
+  zap: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+  userCheck: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`
+};
+
+// ========== 步骤 0: 首页 ==========
+function renderHomePage() {
+  console.log('📱 [Step 0] Rendering homepage...');
+  currentStep = 0;
+  const app = document.getElementById('app');
+  
+  app.innerHTML = `
+    <div class="min-h-screen bg-[#051C2C] flex items-center justify-center px-4">
+      <div class="max-w-2xl mx-auto w-full">
+        <div class="text-center mb-12">
+          <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-teal-400 to-cyan-600 rounded-2xl mb-6 shadow-2xl">
+            ${Icons.barChart}
+          </div>
+          <h1 class="text-5xl font-bold text-white mb-3">Strat-OS</h1>
+          <p class="text-slate-400 text-lg">Executive Business Intelligence Sandbox</p>
+        </div>
+
+        <div class="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700 shadow-2xl">
+          <div class="space-y-6">
+            <div>
+              <label class="block text-slate-300 text-sm font-medium mb-2">目标公司或赛道</label>
+              <input 
+                type="text" 
+                id="companyInput"
+                class="w-full bg-slate-800 text-slate-200 border border-slate-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-400 transition-all"
+                placeholder="输入目标公司或赛道名称（例如：宇树科技）..."
+                value="${companyName}"
+              />
+            </div>
+
+            <div>
+              <label class="block text-slate-300 text-sm font-medium mb-2">分析场景</label>
+              <select 
+                id="scenarioSelect"
+                class="w-full bg-slate-800 text-slate-200 border border-slate-600 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-teal-400 transition-all cursor-pointer"
+              >
+                <option value="">请选择分析场景...</option>
+                ${scenarios.map(s => `<option value="${s}" ${s === selectedScenario ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </div>
+
+            <button 
+              id="launchBtn"
+              class="w-full bg-[#00A6A6] hover:bg-teal-500 text-white font-semibold py-4 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
+            >
+              ${Icons.activity}
+              <span>启动战略尽调</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="text-center mt-8 text-slate-500 text-sm">
+          Powered by MBB Framework · v2.7.0 Stage 4
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 绑定事件
+  document.getElementById('launchBtn').addEventListener('click', handleLaunch);
+}
+
+// ========== 启动流程 ==========
+async function handleLaunch() {
+  console.log('🎬 [Launch] Starting...');
+  
+  const companyInput = document.getElementById('companyInput').value.trim();
+  const scenarioSelect = document.getElementById('scenarioSelect').value;
+  
+  if (!companyInput) {
+    alert('请输入目标公司或赛道名称');
+    return;
+  }
+  
+  if (!scenarioSelect) {
+    alert('请选择分析场景');
+    return;
+  }
+  
+  companyName = companyInput;
+  selectedScenario = scenarioSelect;
+  
+  renderIntelligencePage();
+}
+
+// ========== 步骤导航栏组件 (修改第二步名称) ==========
+function renderStepper(activeStep) {
+  const steps = [
+    { name: '情报侦察', icon: Icons.search },
+    { name: 'MoE 红蓝竞技场', icon: Icons.swords }, // 修改为 MoE 红蓝竞技场
+    { name: '决策内参', icon: Icons.target }
+  ];
+  
+  return `
+    <div class="flex items-center justify-center gap-4 mb-8">
+      ${steps.map((step, index) => {
+        const isActive = index === activeStep;
+        const isCompleted = index < activeStep;
+        
+        return `
+          <div class="flex items-center">
+            <div 
+              onclick="navigateToStep(${index})" 
+              class="flex items-center gap-2 cursor-pointer transition-all ${
+                isActive ? 'opacity-100 scale-110' : isCompleted ? 'opacity-80 hover:opacity-100' : 'opacity-50'
+              }"
+            >
+              <div class="${
+                isActive 
+                  ? 'bg-teal-500 border-teal-400' 
+                  : isCompleted 
+                    ? 'bg-slate-700 border-slate-600' 
+                    : 'bg-slate-800 border-slate-700'
+              } w-10 h-10 rounded-full border-2 flex items-center justify-center text-white transition-all">
+                ${step.icon}
+              </div>
+              <span class="text-slate-300 font-medium">${step.name}</span>
+            </div>
+            ${index < steps.length - 1 ? '<div class="w-12 h-0.5 bg-slate-700 mx-2"></div>' : ''}
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+// ========== 步骤 1: 情报侦察 ==========
+function renderIntelligencePage() {
+  console.log('📊 [Step 1] Rendering intelligence page...');
+  currentStep = 1;
+  const app = document.getElementById('app');
+  
+  app.innerHTML = `
+    <div class="min-h-screen bg-[#051C2C] p-8">
+      <div class="max-w-7xl mx-auto">
+        ${renderStepper(0)}
+        
+        <div class="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700 shadow-2xl mb-8">
+          <div class="flex items-center gap-3 mb-6">
+            ${Icons.search}
+            <h2 class="text-2xl font-bold text-white">情报侦察</h2>
+          </div>
+          
+          <div class="text-slate-300 mb-4">
+            目标：<span class="text-teal-400 font-semibold">${companyName}</span> · 
+            场景：<span class="text-teal-400 font-semibold">${selectedScenario}</span>
+          </div>
+          
+          <div id="intelligenceResults" class="text-center text-slate-400 py-12">
+            <div class="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-teal-400 mb-4"></div>
+            <p>正在收集四维度情报数据...</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  fetchIntelligence();
+}
+
+async function fetchIntelligence() {
+  try {
+    const response = await fetch('/api/intelligence', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ company: companyName, scenario: selectedScenario })
+    });
+    
+    if (!response.ok) {
+      throw new Error(`API 请求失败: ${response.status}`);
+    }
+    
+    intelligenceData = await response.json();
+    console.log('✅ [Intelligence] Data received:', intelligenceData);
+    
+    displayIntelligenceResults();
+  } catch (error) {
+    console.error('❌ [Intelligence] Error:', error);
+    document.getElementById('intelligenceResults').innerHTML = `
+      <div class="text-rose-400 p-6 bg-rose-900/20 rounded-lg border border-rose-800">
+        <div class="flex items-center gap-2 justify-center mb-2">
+          ${Icons.alertTriangle}
+          <span class="font-semibold">情报收集失败</span>
+        </div>
+        <p class="text-sm text-rose-300">${error.message}</p>
+      </div>
+    `;
+  }
+}
+
+function displayIntelligenceResults() {
+  const dimensions = [
+    { key: 'market_scale', title: '宏观市场规模', color: 'emerald' },
+    { key: 'supply_chain', title: '产业链供应商', color: 'blue' },
+    { key: 'competitors', title: '竞争对手分析', color: 'amber' },
+    { key: 'pain_points', title: '客户痛点洞察', color: 'rose' }
+  ];
+  
+  const html = `
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      ${dimensions.map(dim => {
+        const data = intelligenceData[dim.key];
+        const results = data?.results || [];
+        
+        return `
+          <div class="bg-slate-900/50 p-6 rounded-xl border border-slate-700">
+            <h3 class="text-${dim.color}-400 font-semibold mb-4 flex items-center gap-2">
+              ${Icons.search}
+              ${dim.title}
+            </h3>
+            <div class="space-y-3">
+              ${results.slice(0, 3).map((item, idx) => `
+                <div class="text-sm">
+                  <a href="${item.link}" target="_blank" class="text-slate-200 hover:text-${dim.color}-400 transition-colors font-medium">
+                    ${idx + 1}. ${item.title}
+                  </a>
+                  <p class="text-slate-400 text-xs mt-1 leading-relaxed">${item.snippet}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+    
+    <button 
+      onclick="renderRedBlueArena()" 
+      class="mt-8 w-full bg-teal-500 hover:bg-teal-600 text-white font-semibold py-4 px-6 rounded-lg transition-all shadow-lg flex items-center justify-center gap-2"
+    >
+      ${Icons.activity}
+      <span>进入 MoE 红蓝竞技场</span>
+    </button>
+  `;
+  
+  document.getElementById('intelligenceResults').innerHTML = html;
+}
+
+// ========== 步骤 2: MoE 红蓝竞技场（模型明牌展示） ==========
+function renderRedBlueArena() {
+  console.log('⚔️ [Step 2] Rendering MoE Red-Blue Arena...');
+  currentStep = 2;
+  const app = document.getElementById('app');
+  
+  app.innerHTML = `
+    <div class="min-h-screen bg-[#051C2C] p-8">
+      <div class="max-w-7xl mx-auto">
+        ${renderStepper(1)}
+        
+        <div class="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700 shadow-2xl">
+          <div class="flex items-center gap-3 mb-8">
+            ${Icons.swords}
+            <h2 class="text-2xl font-bold text-white">MoE 红蓝竞技场</h2>
+          </div>
+          
+          <!-- Round 1 -->
+          <div class="mb-8">
+            <div class="text-slate-300 font-semibold mb-4 flex items-center gap-2">
+              ${Icons.activity}
+              第一轮辩论
+            </div>
+            <div id="round1Container" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+              <!-- 蓝军卡片（明牌 Moonshot Kimi） -->
+              <div id="round1Blue" class="h-full flex flex-col bg-slate-900/50 p-6 rounded-xl border border-blue-800/50">
+                <div class="flex items-center gap-2 mb-4">
+                  <span class="text-2xl">🟦</span>
+                  <div class="flex-1">
+                    <div class="text-blue-400 font-semibold text-base">蓝军：产业链专家</div>
+                    <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
+                  </div>
+                </div>
+                <div class="flex-1 flex items-center justify-center text-slate-500">
+                  <div class="text-center">
+                    <div class="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-blue-400 mb-3"></div>
+                    <p class="text-sm">正在生成蓝军立论...</p>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- 红军卡片（明牌 DeepSeek-V3） -->
+              <div id="round1Red" class="h-full flex flex-col bg-slate-900/50 p-6 rounded-xl border border-rose-800/50">
+                <div class="flex items-center gap-2 mb-4">
+                  <span class="text-2xl">🟥</span>
+                  <div class="flex-1">
+                    <div class="text-rose-400 font-semibold text-base">红军：极值风控总监</div>
+                    <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
+                  </div>
+                </div>
+                <div class="flex-1 flex items-center justify-center text-slate-500">
+                  <div class="text-center">
+                    <p class="text-sm">等待蓝军完成...</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Round 2 -->
+          <div>
+            <div class="text-slate-300 font-semibold mb-4 flex items-center gap-2">
+              ${Icons.activity}
+              第二轮辩论
+            </div>
+            <div id="round2Container" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
+              <!-- 蓝军卡片 -->
+              <div id="round2Blue" class="h-full flex flex-col bg-slate-900/50 p-6 rounded-xl border border-blue-800/50 opacity-50">
+                <div class="flex items-center gap-2 mb-4">
+                  <span class="text-2xl">🟦</span>
+                  <div class="flex-1">
+                    <div class="text-blue-400 font-semibold text-base">蓝军反击</div>
+                    <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
+                  </div>
+                </div>
+                <div class="flex-1 flex items-center justify-center text-slate-500">
+                  <p class="text-sm">等待第一轮...</p>
+                </div>
+              </div>
+              
+              <!-- 红军卡片 -->
+              <div id="round2Red" class="h-full flex flex-col bg-slate-900/50 p-6 rounded-xl border border-rose-800/50 opacity-50">
+                <div class="flex items-center gap-2 mb-4">
+                  <span class="text-2xl">🟥</span>
+                  <div class="flex-1">
+                    <div class="text-rose-400 font-semibold text-base">红军终审</div>
+                    <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
+                  </div>
+                </div>
+                <div class="flex-1 flex items-center justify-center text-slate-500">
+                  <p class="text-sm">等待第一轮...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          
+          <!-- 专家干预模块（Stage 4 核心） -->
+          <div class="mt-8 p-6 bg-gradient-to-r from-purple-900/30 to-indigo-900/30 rounded-xl border border-purple-700/50">
+            <div class="flex items-center gap-2 mb-4">
+              ${Icons.userCheck}
+              <h3 class="text-purple-300 font-semibold text-base">专家干预 (Expert Override)</h3>
+            </div>
+            <div class="space-y-4">
+              <textarea 
+                id="expertOverrideInput"
+                class="w-full bg-slate-900/70 text-slate-200 border border-purple-600/50 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all resize-none"
+                rows="3"
+                placeholder="作为行业专家，你可以直接推翻假设（例如：按核心零部件成本明年下降30%重算）..."
+              ></textarea>
+              <button 
+                id="expertOverrideBtn"
+                class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold py-3 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+                disabled
+              >
+                ${Icons.zap}
+                <span>⚡ 注入专家认知并重新推演</span>
+              </button>
+            </div>
+          </div>
+          
+          <button 
+            id="proceedToJudge"
+            class="mt-8 w-full bg-slate-700 text-slate-400 font-semibold py-4 px-6 rounded-lg cursor-not-allowed opacity-50"
+            disabled
+          >
+            等待辩论完成...
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  startDebate();
+}
+
+async function startDebate() {
+  console.log('🎭 [Debate] Starting...');
+  
+  // Round 1 - Blue Team
+  await callBlueTeam(1);
+  
+  // Round 1 - Red Team
+  await callRedTeam(1);
+  
+  // Round 2 - Blue Team
+  await callBlueTeam(2);
+  
+  // Round 2 - Red Team
+  await callRedTeam(2);
+  
+  // Enable Expert Override & Judge Button
+  enableExpertOverride();
+  
+  const btn = document.getElementById('proceedToJudge');
+  btn.disabled = false;
+  btn.className = 'mt-8 w-full bg-teal-500 hover:bg-teal-600 text-white font-semibold py-4 px-6 rounded-lg transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer';
+  btn.innerHTML = `${Icons.target}<span>查看高管决策内参</span>`;
+  btn.onclick = renderExecutiveBrief;
+}
+
+// ========== 专家干预功能 ==========
+function enableExpertOverride() {
+  const btn = document.getElementById('expertOverrideBtn');
+  btn.disabled = false;
+  btn.onclick = handleExpertOverride;
+}
+
+async function handleExpertOverride() {
+  const input = document.getElementById('expertOverrideInput').value.trim();
+  
+  if (!input) {
+    alert('请输入专家干预指令');
+    return;
+  }
+  
+  if (!confirm('执行专家干预将清空当前辩论结果并重新推演，是否继续？')) {
+    return;
+  }
+  
+  console.log('🔧 [Expert Override] Triggering with:', input);
+  
+  // 保存专家指令
+  expertOverride = input;
+  
+  // 清空辩论结果
+  debateRounds = {
+    round1: { blue: null, red: null },
+    round2: { blue: null, red: null }
+  };
+  judgeConclusion = null;
+  
+  // 重新渲染竞技场并重启辩论
+  renderRedBlueArena();
+}
+
+async function callBlueTeam(round) {
+  console.log(`🔵 [Blue Team] Round ${round} starting...`);
+  const containerId = round === 1 ? 'round1Blue' : 'round2Blue';
+  const container = document.getElementById(containerId);
+  
+  if (round === 2) {
+    container.classList.remove('opacity-50');
+    container.innerHTML = `
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-2xl">🟦</span>
+        <div class="flex-1">
+          <div class="text-blue-400 font-semibold text-base">蓝军反击</div>
+          <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
+        </div>
+      </div>
+      <div class="flex-1 flex items-center justify-center text-slate-500">
+        <div class="text-center">
+          <div class="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-blue-400 mb-3"></div>
+          <p class="text-sm">正在生成反击观点...</p>
+        </div>
+      </div>
+    `;
+  }
+  
+  try {
+    const response = await fetch('/api/blue-team', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        company: companyName,
+        scenario: selectedScenario,
+        intelligenceData: intelligenceData,
+        expertOverride: expertOverride // 传递专家指令
+      })
+    });
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`${response.status} - ${errorText}`);
+    }
+    
+    const data = await response.json();
+    const analysis = data.analysis || '无返回数据';
+    
+    if (round === 1) {
+      debateRounds.round1.blue = analysis;
+    } else {
+      debateRounds.round2.blue = analysis;
+    }
+    
+    displayBlueTeamAnalysis(round, analysis);
+    
+  } catch (error) {
+    console.error(`❌ [Blue Team Round ${round}] Error:`, error);
+    container.innerHTML = `
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-2xl">🟦</span>
+        <div class="flex-1">
+          <div class="text-blue-400 font-semibold text-base">蓝军${round === 1 ? '立论' : '反击'}</div>
+          <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
+        </div>
+      </div>
+      <div class="flex-1 bg-red-900/20 border border-red-800 rounded-lg p-4">
+        <div class="flex items-center gap-2 text-red-400 mb-2">
+          ${Icons.alertTriangle}
+          <span class="font-semibold text-sm">蓝军 API 调用失败</span>
+        </div>
+        <p class="text-red-300 text-xs leading-relaxed">${error.message}</p>
+      </div>
+    `;
+  }
+}
+
+function displayBlueTeamAnalysis(round, analysis) {
+  const containerId = round === 1 ? 'round1Blue' : 'round2Blue';
+  const container = document.getElementById(containerId);
+  
+  // 解析金字塔结构
+  const formattedContent = formatPyramidStructure(analysis, 'blue');
+  
+  container.innerHTML = `
+    <div class="flex items-center gap-2 mb-4">
+      <span class="text-2xl">🟦</span>
+      <div class="flex-1">
+        <div class="text-blue-400 font-semibold text-base">蓝军${round === 1 ? '立论' : '反击'}</div>
+        <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
+      </div>
+    </div>
+    <div class="flex-1 space-y-3">
+      ${formattedContent}
+    </div>
+  `;
+}
+
+async function callRedTeam(round) {
+  console.log(`🔴 [Red Team] Round ${round} starting...`);
+  const containerId = round === 1 ? 'round1Red' : 'round2Red';
+  const container = document.getElementById(containerId);
+  
+  container.classList.remove('opacity-50');
+  container.innerHTML = `
+    <div class="flex items-center gap-2 mb-4">
+      <span class="text-2xl">🟥</span>
+      <div class="flex-1">
+        <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
+        <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
+      </div>
+    </div>
+    <div class="flex-1 flex items-center justify-center text-slate-500">
+      <div class="text-center">
+        <div class="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-rose-400 mb-3"></div>
+        <p class="text-sm">正在生成${round === 1 ? '风险质疑' : '最终裁决'}...</p>
+      </div>
+    </div>
+  `;
+  
+  try {
+    const blueAnalysis = round === 1 ? debateRounds.round1.blue : debateRounds.round2.blue;
+    
+    const response = await fetch('/api/red-team', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        company: companyName,
+        scenario: selectedScenario,
+        intelligenceData: intelligenceData,
+        blueTeamAnalysis: blueAnalysis,
+        expertOverride: expertOverride // 传递专家指令
+      })
+    });
+    
+    if (!response.ok) {
+      const errorText = await response.text();
+      throw new Error(`${response.status} - ${errorText}`);
+    }
+    
+    const data = await response.json();
+    const critique = data.red_team_critique || '无返回数据';
+    
+    if (round === 1) {
+      debateRounds.round1.red = critique;
+    } else {
+      debateRounds.round2.red = critique;
+      judgeConclusion = data; // 保存完整裁判数据
+    }
+    
+    displayRedTeamCritique(round, critique);
+    
+  } catch (error) {
+    console.error(`❌ [Red Team Round ${round}] Error:`, error);
+    container.innerHTML = `
+      <div class="flex items-center gap-2 mb-4">
+        <span class="text-2xl">🟥</span>
+        <div class="flex-1">
+          <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
+          <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
+        </div>
+      </div>
+      <div class="flex-1 bg-red-900/30 border border-red-700 rounded-lg p-4">
+        <div class="flex items-center gap-2 text-red-400 mb-2">
+          ${Icons.alertTriangle}
+          <span class="font-semibold text-sm">红军 API 调用失败</span>
+        </div>
+        <p class="text-red-300 text-xs leading-relaxed font-mono">${error.message}</p>
+      </div>
+    `;
+  }
+}
+
+function displayRedTeamCritique(round, critique) {
+  const containerId = round === 1 ? 'round1Red' : 'round2Red';
+  const container = document.getElementById(containerId);
+  
+  // 解析金字塔结构
+  const formattedContent = formatPyramidStructure(critique, 'red');
+  
+  container.innerHTML = `
+    <div class="flex items-center gap-2 mb-4">
+      <span class="text-2xl">🟥</span>
+      <div class="flex-1">
+        <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
+        <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
+      </div>
+    </div>
+    <div class="flex-1 space-y-3">
+      ${formattedContent}
+    </div>
+  `;
+}
+
+// ========== 金字塔结构解析与渲染 ==========
+function formatPyramidStructure(text, team) {
+  const color = team === 'blue' ? 'blue' : 'rose';
+  
+  // 匹配【核心总论点】和【分论点】
+  const coreMatch = text.match(/【核心总论点】[:：]?\s*(.+?)(?=\n|【|$)/);
+  const subPoints = text.match(/【分论点\s*\d+】[:：]?\s*(.+?)(?=\n{2,}|【分论点|$)/gs);
+  
+  let html = '';
+  
+  // 核心总论点
+  if (coreMatch && coreMatch[1]) {
+    html += `<div class="text-slate-100 font-semibold text-base leading-snug mb-3">${coreMatch[1].trim()}</div>`;
+  }
+  
+  // 分论点
+  if (subPoints && subPoints.length > 0) {
+    subPoints.forEach((point, idx) => {
+      const cleanPoint = point.replace(/【分论点\s*\d+】[:：]?\s*/, '').trim();
+      const lines = cleanPoint.split('\n').filter(l => l.trim());
+      
+      if (lines.length > 0) {
+        html += `
+          <div class="border-l-2 border-${color}-700/50 pl-4 py-2">
+            <div class="text-${color}-400 font-medium text-sm mb-2">${lines[0]}</div>
+            ${lines.slice(1).map(line => `<p class="text-slate-400 text-xs leading-relaxed mb-1">${line}</p>`).join('')}
+          </div>
+        `;
+      }
+    });
+  } else {
+    // 如果没有匹配到结构化格式，使用普通渲染
+    html += `<p class="text-slate-400 text-sm leading-relaxed whitespace-pre-wrap">${text}</p>`;
+  }
+  
+  return html;
+}
+
+// ========== 步骤 3: 高管决策内参（无图表版） ==========
+function renderExecutiveBrief() {
+  console.log('📋 [Step 3] Rendering Executive Brief...');
+  currentStep = 3;
+  const app = document.getElementById('app');
+  
+  if (!judgeConclusion || !judgeConclusion.executive_summary) {
+    app.innerHTML = `
+      <div class="min-h-screen bg-[#051C2C] p-8">
+        <div class="max-w-7xl mx-auto">
+          ${renderStepper(2)}
+          <div class="text-center text-rose-400 p-12">
+            <p>无裁判数据，请重新执行辩论流程</p>
+          </div>
+        </div>
+      </div>
+    `;
+    return;
+  }
+  
+  const summary = judgeConclusion.executive_summary;
+  
+  app.innerHTML = `
+    <div class="min-h-screen bg-[#051C2C] p-8">
+      <div class="max-w-7xl mx-auto">
+        ${renderStepper(2)}
+        
+        <div class="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700 shadow-2xl">
+          <div class="flex items-center gap-3 mb-8">
+            ${Icons.target}
+            <h2 class="text-2xl font-bold text-white">高管决策内参</h2>
+          </div>
+          
+          <!-- 三大洞察卡片 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- 钱往哪流 -->
+            <div class="bg-slate-900/50 p-6 rounded-xl border border-emerald-800/50">
+              <div class="flex items-center gap-2 mb-4">
+                ${Icons.dollarSign}
+                <h3 class="text-emerald-400 font-semibold text-base">钱往哪流</h3>
+              </div>
+              <p class="text-slate-400 text-sm leading-relaxed">${summary.money_flow || '无数据'}</p>
+            </div>
+            
+            <!-- 痛点在哪 -->
+            <div class="bg-slate-900/50 p-6 rounded-xl border border-amber-800/50">
+              <div class="flex items-center gap-2 mb-4">
+                ${Icons.alertTriangle}
+                <h3 class="text-amber-400 font-semibold text-base">痛点在哪</h3>
+              </div>
+              <p class="text-slate-400 text-sm leading-relaxed">${summary.pain_points || '无数据'}</p>
+            </div>
+            
+            <!-- 杠杆在哪 -->
+            <div class="bg-slate-900/50 p-6 rounded-xl border border-blue-800/50">
+              <div class="flex items-center gap-2 mb-4">
+                ${Icons.link}
+                <h3 class="text-blue-400 font-semibold text-base">杠杆在哪</h3>
+              </div>
+              <p class="text-slate-400 text-sm leading-relaxed">${summary.leverage || '无数据'}</p>
+            </div>
+          </div>
+          
+          <!-- 图表占位区 -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="h-64 border border-dashed border-slate-600 rounded-xl flex items-center justify-center text-slate-500">
+              <div class="text-center">
+                ${Icons.barChart}
+                <p class="mt-2 text-sm">雷达图占位区</p>
+                <p class="text-xs text-slate-600 mt-1">（暂不渲染）</p>
+              </div>
+            </div>
+            
+            <div class="h-64 border border-dashed border-slate-600 rounded-xl flex items-center justify-center text-slate-500">
+              <div class="text-center">
+                ${Icons.trendingUp}
+                <p class="mt-2 text-sm">漏斗图占位区</p>
+                <p class="text-xs text-slate-600 mt-1">（暂不渲染）</p>
+              </div>
+            </div>
+            
+            <div class="h-64 border border-dashed border-slate-600 rounded-xl flex items-center justify-center text-slate-500">
+              <div class="text-center">
+                ${Icons.barChart}
+                <p class="mt-2 text-sm">柱状图占位区</p>
+                <p class="text-xs text-slate-600 mt-1">（暂不渲染）</p>
+              </div>
+            </div>
+          </div>
+          
+          <button 
+            onclick="renderHomePage()" 
+            class="w-full bg-slate-700 hover:bg-slate-600 text-slate-300 font-semibold py-4 px-6 rounded-lg transition-all"
+          >
+            返回首页
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ========== 步骤导航 ==========
+function navigateToStep(step) {
+  console.log(`🧭 [Navigation] Going to step ${step}`);
+  
+  if (step === 0) {
+    renderHomePage();
+  } else if (step === 1 && intelligenceData) {
+    renderIntelligencePage();
+  } else if (step === 2 && debateRounds.round1.blue) {
+    renderRedBlueArena();
+  } else {
+    alert('该步骤尚未完成，无法跳转');
+  }
+}
+
+// ========== 应用初始化 ==========
+function initApp() {
+  console.log('🎬 [App] Initializing...');
+  
+  try {
+    renderHomePage();
+    console.log('✅ [App] Initialized successfully');
+  } catch (error) {
+    console.error('❌ [App] Initialization failed:', error);
+    document.getElementById('app').innerHTML = `
+      <div class="min-h-screen bg-[#051C2C] flex items-center justify-center p-8">
+        <div class="text-center text-rose-400">
+          <div class="flex items-center gap-2 justify-center mb-4">
+            ${Icons.alertTriangle}
+            <h2 class="text-2xl font-bold">应用初始化失败</h2>
+          </div>
+          <p class="text-slate-300">${error.message}</p>
+        </div>
+      </div>
+    `;
+  }
+}
+
+// ========== DOMContentLoaded 入口 ==========
+if (document.readyState === 'loading') {
+  console.log('⏳ [DOM] Document still loading, waiting for DOMContentLoaded...');
+  document.addEventListener('DOMContentLoaded', initApp);
+} else {
+  console.log('✅ [DOM] Document already loaded, initializing immediately...');
+  initApp();
+}
+
+// ========== 导出全局函数（用于内联事件） ==========
+window.renderHomePage = renderHomePage;
+window.renderRedBlueArena = renderRedBlueArena;
+window.renderExecutiveBrief = renderExecutiveBrief;
+window.navigateToStep = navigateToStep;
+
+console.log('✅ [App] v2.7.0 Stage 4 Ultimate Evolution script loaded');
