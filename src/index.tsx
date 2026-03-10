@@ -56,8 +56,8 @@ app.get('/', (c) => {
     <body class="bg-[#051C2C] text-slate-200 antialiased">
         <div id="app"></div>
         
-        <!-- 应用主脚本 -->
-        <script src="/static/app.js"></script>
+        <!-- 应用主脚本 (安全模式) -->
+        <script src="/static/app-safe.js"></script>
     </body>
     </html>
   `)
