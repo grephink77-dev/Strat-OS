@@ -193,7 +193,7 @@ ${intelligenceData.pain_points?.results?.slice(0, 3).map((item: any, i: number) 
 ).join('\n') || '暂无数据'}
     `.trim()
 
-    // 系统提示词（强制金字塔结构）
+    // 系统提示词（强制金字塔结构 + 专家干预追踪）
     const systemPrompt = `你是一位顶尖商业顾问（蓝军），必须严格按照以下格式输出，绝对不能改变结构：
 
 【核心总论点】：（用极其犀利、概括性的一句话，表明你的总体判断）
@@ -221,7 +221,8 @@ ${intelligenceData.pain_points?.results?.slice(0, 3).map((item: any, i: number) 
 2. 每个分论点包含一个标题（10字以内）+ 2个数据支撑（每个50-80字）
 3. 必须基于搜索数据，禁止照抄新闻原文
 4. 文字必须极度精简，禁止冗余
-5. 严格按照【】标记格式，保持换行清晰`
+5. 严格按照【】标记格式，保持换行清晰
+${expertOverride ? '\n6. 【专家干预追踪】当你的某个分论点或底层事实是因为专家的干预而发生改变或重点推演时，请务必在该行文字的最前面加上 【专家响应】： 这五个字作为标识' : ''}`
 
     // 调用 Kimi API
     const response = await fetch('https://api.moonshot.cn/v1/chat/completions', {
@@ -306,7 +307,7 @@ ${expertOverride ? `\n【专家干预指令】${expertOverride}\n` : ''}
 ${blueTeamAnalysis}
     `.trim()
 
-    // 系统提示词（强制金字塔结构 + 对阵反驳）
+    // 系统提示词（强制金字塔结构 + 对阵反驳 + 专家干预追踪）
     const systemPrompt = `你是一位极度谨慎的风控总监（红军），必须严格按照以下格式输出，绝对不能改变结构：
 
 【核心总论点】：（直接指出蓝军结论的致命缺陷，用极其犀利的一句话概括）
@@ -335,41 +336,7 @@ ${blueTeamAnalysis}
 3. 至少一个分论点必须使用"蓝军认为X，但实际业务中Y"的对抗句式
 4. 文字必须极度精简，禁止冗余
 5. 严格按照【】标记格式，保持换行清晰
-
-{
-  "red_team_critique": "作为红军风控总监，对蓝军结论的一段冷酷反驳与极值风险提示（200-300字）。",
-  "executive_summary": {
-    "money_flow": "钱往哪流的结论（分析资金流向和价值链，100-150字）",
-    "pain_points": "痛点在哪的结论（识别核心痛点和卡点，100-150字）",
-    "leverage": "杠杆在哪的结论（找到战略杠杆点和突破口，100-150字）"
-  },
-  "charts_data": {
-    "radar": [
-      {"subject": "技术壁垒", "A": 90, "B": 60, "fullMark": 100},
-      {"subject": "成本控制", "A": 70, "B": 85, "fullMark": 100},
-      {"subject": "商业化能力", "A": 80, "B": 70, "fullMark": 100},
-      {"subject": "品牌影响力", "A": 60, "B": 75, "fullMark": 100},
-      {"subject": "渠道覆盖", "A": 75, "B": 65, "fullMark": 100}
-    ],
-    "funnel": [
-      {"name": "接触客户", "value": 100},
-      {"name": "意向测试", "value": 40},
-      {"name": "算账卡点", "value": 15},
-      {"name": "最终复购", "value": 5}
-    ],
-    "bar": [
-      {"name": "上游硬件", "value": 30},
-      {"name": "核心算法", "value": 50},
-      {"name": "下游集成", "value": 20}
-    ]
-  }
-}
-
-【重要】
-- radar 中 A 代表目标公司，B 代表行业平均水平
-- funnel 代表客户转化漏斗，value 必须递减
-- bar 代表价值链分布或市场规模
-- 所有数据必须基于搜索情报和蓝军分析进行合理推断`
+${expertOverride ? '\n6. 【专家干预追踪】当你的某个分论点或底层事实是因为专家的干预而发生改变或重点推演时，请务必在该行文字的最前面加上 【专家响应】： 这五个字作为标识' : ''}`
 
     // 调用 DeepSeek API (SiliconFlow) - 使用硬编码 API Key
     const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {

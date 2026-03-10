@@ -432,6 +432,9 @@ async function startDebate() {
   // Round 2 - Red Team
   await callRedTeam(2);
   
+  // Call Judge API to generate final conclusion
+  await callJudgeAPI();
+  
   // Enable Expert Override & Judge Button
   enableExpertOverride();
   
@@ -657,19 +660,6 @@ async function callRedTeam(round) {
       debateRounds.round1.red = critique;
     } else {
       debateRounds.round2.red = critique;
-      // 创建假的 judgeConclusion（用于高管决策内参占位）
-      judgeConclusion = {
-        executive_summary: {
-          money_flow: '两轮辩论已完成，红蓝双方对钱流分析各持己见。蓝军关注供应链整合和成本优势，红军警告低毛利模式下的现金流风险。',
-          pain_points: '蓝军指出客户对价格敏感，红军反驳称低价策略可能导致品牌认知错位，无法满足高端客户需求。',
-          leverage: '蓝军认为规模化是杠杆，红军提出技术创新才是长期护城河。两方观点需要结合市场测试数据进一步验证。'
-        },
-        charts_data: {
-          radar: [],
-          funnel: [],
-          bar: []
-        }
-      };
     }
     
     displayRedTeamCritique(round, critique);
@@ -725,9 +715,82 @@ function displayRedTeamCritique(round, critique) {
   `;
 }
 
+// ========== 裁判 API 调用 ==========
+async function callJudgeAPI() {
+  console.log('⚖️ [Judge] Calling API...');
+  
+  try {
+    // 构建完整辩论记录
+    const debateTranscript = `
+【第一轮辩论】
+
+蓝军立论：
+${debateRounds.round1.blue || '无数据'}
+
+红军质疑：
+${debateRounds.round1.red || '无数据'}
+
+【第二轮辩论】
+
+蓝军反击：
+${debateRounds.round2.blue || '无数据'}
+
+红军终审：
+${debateRounds.round2.red || '无数据'}
+`;
+
+    const response = await fetch('/api/judge', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        company: companyName,
+        scenario: selectedScenario,
+        intelligenceData: intelligenceData,
+        debateTranscript: debateTranscript
+      })
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      console.error('❌ [Judge] API Error:', response.status, errorText);
+      throw new Error(`裁判 API 请求失败: ${response.status}`);
+    }
+
+    const data = await response.json();
+    console.log('✅ [Judge] Success:', { hasExecutiveSummary: !!data.executive_summary, hasChartsData: !!data.charts_data });
+    
+    // 保存裁判结论（包含 executive_summary 和 charts_data）
+    judgeConclusion = data;
+    
+  } catch (error) {
+    console.error('❌ [Judge] Error:', error);
+    // 如果裁判 API 失败，使用假数据占位
+    judgeConclusion = {
+      executive_summary: {
+        money_flow: '两轮辩论已完成，红蓝双方对钱流分析各持己见。蓝军关注供应链整合和成本优势，红军警告低毛利模式下的现金流风险。',
+        pain_points: '蓝军指出客户对价格敏感，红军反驳称低价策略可能导致品牌认知错位，无法满足高端客户需求。',
+        leverage: '蓝军认为规模化是杠杆，红军提出技术创新才是长期护城河。两方观点需要结合市场测试数据进一步验证。'
+      },
+      charts_data: {
+        radar: [],
+        funnel: [],
+        bar: []
+      }
+    };
+  }
+}
+
 // ========== 金字塔结构解析与渲染 ==========
 function formatPyramidStructure(text, team) {
   const color = team === 'blue' ? 'blue' : 'rose';
+  
+  // 辅助函数：检测并高亮专家响应
+  function highlightExpertResponse(line) {
+    if (line.trim().startsWith('【专家响应】:') || line.trim().startsWith('【专家响应】：')) {
+      return `<span class="text-purple-400 font-semibold">${line}</span>`;
+    }
+    return line;
+  }
   
   // 匹配【核心总论点】和【分论点】
   const coreMatch = text.match(/【核心总论点】[:：]?\s*(.+?)(?=\n|【|$)/);
@@ -737,7 +800,8 @@ function formatPyramidStructure(text, team) {
   
   // 核心总论点
   if (coreMatch && coreMatch[1]) {
-    html += `<div class="text-slate-100 font-semibold text-base leading-snug mb-3">${coreMatch[1].trim()}</div>`;
+    const coreLine = highlightExpertResponse(coreMatch[1].trim());
+    html += `<div class="text-slate-100 font-semibold text-base leading-snug mb-3">${coreLine}</div>`;
   }
   
   // 分论点
@@ -747,17 +811,25 @@ function formatPyramidStructure(text, team) {
       const lines = cleanPoint.split('\n').filter(l => l.trim());
       
       if (lines.length > 0) {
+        const titleLine = highlightExpertResponse(lines[0]);
         html += `
           <div class="border-l-2 border-${color}-700/50 pl-4 py-2">
-            <div class="text-${color}-400 font-medium text-sm mb-2">${lines[0]}</div>
-            ${lines.slice(1).map(line => `<p class="text-slate-400 text-xs leading-relaxed mb-1">${line}</p>`).join('')}
+            <div class="text-${color}-400 font-medium text-sm mb-2">${titleLine}</div>
+            ${lines.slice(1).map(line => {
+              const highlighted = highlightExpertResponse(line);
+              return `<p class="text-slate-400 text-xs leading-relaxed mb-1">${highlighted}</p>`;
+            }).join('')}
           </div>
         `;
       }
     });
   } else {
-    // 如果没有匹配到结构化格式，使用普通渲染
-    html += `<p class="text-slate-400 text-sm leading-relaxed whitespace-pre-wrap">${text}</p>`;
+    // 如果没有匹配到结构化格式，使用普通渲染（也支持专家响应高亮）
+    const lines = text.split('\n');
+    html += lines.map(line => {
+      const highlighted = highlightExpertResponse(line);
+      return `<p class="text-slate-400 text-sm leading-relaxed">${highlighted}</p>`;
+    }).join('');
   }
   
   return html;
@@ -826,30 +898,24 @@ function renderExecutiveBrief() {
             </div>
           </div>
           
-          <!-- 图表占位区 -->
+          <!-- Recharts 图表区 -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div class="h-64 border border-dashed border-slate-600 rounded-xl flex items-center justify-center text-slate-500">
-              <div class="text-center">
-                ${Icons.barChart}
-                <p class="mt-2 text-sm">雷达图占位区</p>
-                <p class="text-xs text-slate-600 mt-1">（暂不渲染）</p>
-              </div>
+            <!-- 雷达图 -->
+            <div class="bg-slate-900/50 rounded-xl border border-slate-700 p-4">
+              <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">综合能力对比</h4>
+              <div id="radarChartContainer" class="w-full h-64"></div>
             </div>
             
-            <div class="h-64 border border-dashed border-slate-600 rounded-xl flex items-center justify-center text-slate-500">
-              <div class="text-center">
-                ${Icons.trendingUp}
-                <p class="mt-2 text-sm">漏斗图占位区</p>
-                <p class="text-xs text-slate-600 mt-1">（暂不渲染）</p>
-              </div>
+            <!-- 漏斗图 -->
+            <div class="bg-slate-900/50 rounded-xl border border-slate-700 p-4">
+              <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">客户转化漏斗</h4>
+              <div id="funnelChartContainer" class="w-full h-64"></div>
             </div>
             
-            <div class="h-64 border border-dashed border-slate-600 rounded-xl flex items-center justify-center text-slate-500">
-              <div class="text-center">
-                ${Icons.barChart}
-                <p class="mt-2 text-sm">柱状图占位区</p>
-                <p class="text-xs text-slate-600 mt-1">（暂不渲染）</p>
-              </div>
+            <!-- 柱状图 -->
+            <div class="bg-slate-900/50 rounded-xl border border-slate-700 p-4">
+              <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">价值链分布</h4>
+              <div id="barChartContainer" class="w-full h-64"></div>
             </div>
           </div>
           
@@ -863,6 +929,81 @@ function renderExecutiveBrief() {
       </div>
     </div>
   `;
+  
+  // 渲染图表
+  setTimeout(() => renderCharts(), 100);
+}
+
+// ========== Recharts 图表渲染 ==========
+function renderCharts() {
+  console.log('📊 [Charts] Rendering...');
+  
+  if (!judgeConclusion || !judgeConclusion.charts_data) {
+    console.warn('⚠️ [Charts] No charts data available');
+    return;
+  }
+  
+  const { radar = [], funnel = [], bar = [] } = judgeConclusion.charts_data;
+  
+  // McKinsey 绿色配色
+  const colors = {
+    primary: '#00A6A6',
+    secondary: '#0D9488',
+    light: '#14B8A6',
+    dark: '#0F766E'
+  };
+  
+  const { RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, 
+          BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Cell } = window.Recharts;
+  
+  // 雷达图
+  if (radar.length > 0) {
+    const radarContainer = document.getElementById('radarChartContainer');
+    const radarElement = React.createElement(ResponsiveContainer, { width: '100%', height: 240 },
+      React.createElement(RadarChart, { data: radar },
+        React.createElement(PolarGrid, { stroke: colors.secondary, strokeOpacity: 0.3 }),
+        React.createElement(PolarAngleAxis, { dataKey: 'subject', tick: { fill: '#94a3b8', fontSize: 11 } }),
+        React.createElement(PolarRadiusAxis, { angle: 90, domain: [0, 100], tick: { fill: '#64748b', fontSize: 10 } }),
+        React.createElement(Radar, { name: '目标公司', dataKey: 'A', stroke: colors.primary, fill: colors.primary, fillOpacity: 0.5 }),
+        React.createElement(Radar, { name: '行业均值', dataKey: 'B', stroke: colors.light, fill: colors.light, fillOpacity: 0.3 }),
+        React.createElement(Tooltip, { contentStyle: { backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' } }),
+        React.createElement(Legend, { wrapperStyle: { fontSize: '11px', color: '#94a3b8' } })
+      )
+    );
+    ReactDOM.render(radarElement, radarContainer);
+  }
+  
+  // 漏斗图（用 BarChart 横向模拟）
+  if (funnel.length > 0) {
+    const funnelContainer = document.getElementById('funnelChartContainer');
+    const funnelElement = React.createElement(ResponsiveContainer, { width: '100%', height: 240 },
+      React.createElement(BarChart, { data: funnel, layout: 'vertical', margin: { left: 60, right: 20, top: 10, bottom: 10 } },
+        React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: colors.dark, strokeOpacity: 0.3 }),
+        React.createElement(XAxis, { type: 'number', tick: { fill: '#94a3b8', fontSize: 11 } }),
+        React.createElement(YAxis, { type: 'category', dataKey: 'name', tick: { fill: '#94a3b8', fontSize: 11 } }),
+        React.createElement(Tooltip, { contentStyle: { backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' } }),
+        React.createElement(Bar, { dataKey: 'value', fill: colors.primary, radius: [0, 8, 8, 0] })
+      )
+    );
+    ReactDOM.render(funnelElement, funnelContainer);
+  }
+  
+  // 柱状图
+  if (bar.length > 0) {
+    const barContainer = document.getElementById('barChartContainer');
+    const barElement = React.createElement(ResponsiveContainer, { width: '100%', height: 240 },
+      React.createElement(BarChart, { data: bar, margin: { left: 10, right: 10, top: 10, bottom: 30 } },
+        React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: colors.dark, strokeOpacity: 0.3 }),
+        React.createElement(XAxis, { dataKey: 'name', tick: { fill: '#94a3b8', fontSize: 11 }, angle: -15, textAnchor: 'end' }),
+        React.createElement(YAxis, { tick: { fill: '#94a3b8', fontSize: 11 } }),
+        React.createElement(Tooltip, { contentStyle: { backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' } }),
+        React.createElement(Bar, { dataKey: 'value', fill: colors.secondary, radius: [8, 8, 0, 0] })
+      )
+    );
+    ReactDOM.render(barElement, barContainer);
+  }
+  
+  console.log('✅ [Charts] Rendered successfully');
 }
 
 // ========== 步骤导航 ==========
