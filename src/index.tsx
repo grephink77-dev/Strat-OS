@@ -416,4 +416,156 @@ ${blueTeamAnalysis}
   }
 })
 
+// 裁判接口（整合两轮辩论，生成最终结论和图表数据）
+app.post('/api/judge', async (c) => {
+  try {
+    const { company, scenario, intelligenceData, debateTranscript } = await c.req.json()
+    
+    if (!company || !scenario || !intelligenceData || !debateTranscript) {
+      return c.json({ error: '缺少必要参数' }, 400)
+    }
+
+    // 硬编码 SiliconFlow API Key
+    const apiKey = 'sk-brhvspeyctwxnpyfnejaagxijotlmjxduenpnamyvqqxzete'
+
+    // 构建裁判系统提示词
+    const systemPrompt = `你是一位资深的战略咨询裁判，负责整合红蓝军的辩论结果，输出最终的高管决策建议。
+
+你必须基于以下内容：
+1. 四维度情报数据（市场规模、供应链、竞品、痛点）
+2. 两轮红蓝军完整辩论记录
+
+输出严格的 JSON 格式，包含三大洞察和图表数据：
+
+{
+  "executive_summary": {
+    "money_flow": "资金流向分析（150字以内）",
+    "pain_points": "核心痛点识别（150字以内）",
+    "leverage": "杠杆点建议（150字以内）"
+  },
+  "charts_data": {
+    "radar": [
+      {"subject": "技术壁垒", "A": 50, "B": 60, "fullMark": 100},
+      {"subject": "成本控制", "A": 40, "B": 65, "fullMark": 100},
+      {"subject": "商业化能力", "A": 30, "B": 70, "fullMark": 100},
+      {"subject": "品牌影响力", "A": 20, "B": 55, "fullMark": 100},
+      {"subject": "渠道覆盖", "A": 10, "B": 60, "fullMark": 100}
+    ],
+    "funnel": [
+      {"name": "接触客户", "value": 100},
+      {"name": "意向测试", "value": 30},
+      {"name": "算账卡点", "value": 10},
+      {"name": "最终复购", "value": 3}
+    ],
+    "bar": [
+      {"name": "上游硬件", "value": 35},
+      {"name": "核心算法", "value": 45},
+      {"name": "下游集成", "value": 20}
+    ]
+  }
+}
+
+【重要】
+- radar 中 A 代表目标公司，B 代表行业平均水平，数值必须是 0-100 的整数
+- funnel 代表客户转化漏斗，value 必须递减，数值为整数
+- bar 代表价值链分布，value 为百分比整数，总和应接近 100
+- 所有数据必须基于情报和辩论内容进行合理推断
+- 禁止使用 Markdown 格式，只返回纯 JSON`
+
+    const contextSummary = `
+【公司名称】${company}
+【分析场景】${scenario}
+
+【四维度情报摘要】
+市场规模：${JSON.stringify(intelligenceData.market_scale?.results?.slice(0, 2) || [])}
+供应链：${JSON.stringify(intelligenceData.supply_chain?.results?.slice(0, 2) || [])}
+竞争对手：${JSON.stringify(intelligenceData.competitors?.results?.slice(0, 2) || [])}
+客户痛点：${JSON.stringify(intelligenceData.pain_points?.results?.slice(0, 2) || [])}
+
+【完整辩论记录】
+${debateTranscript}
+
+请综合以上信息，输出符合 JSON Schema 的裁判结论。
+`
+
+    // 调用 DeepSeek API
+    const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'deepseek-ai/DeepSeek-V3',
+        messages: [
+          {
+            role: 'system',
+            content: systemPrompt
+          },
+          {
+            role: 'user',
+            content: contextSummary
+          }
+        ],
+        temperature: 0.3,
+        max_tokens: 3000
+      })
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+      throw new Error(`DeepSeek API 请求失败: ${response.status} - ${errorText}`)
+    }
+
+    const data = await response.json()
+    
+    if (!data.choices || !data.choices[0] || !data.choices[0].message) {
+      throw new Error('DeepSeek API 返回数据格式异常')
+    }
+
+    // 鲁棒性 JSON 清洗
+    const cleanJsonString = (rawContent: string): string => {
+      let cleaned = rawContent.trim()
+      cleaned = cleaned.replace(/^```json\s*/i, '')
+      cleaned = cleaned.replace(/^```\s*/i, '')
+      cleaned = cleaned.replace(/\s*```$/i, '')
+      
+      const firstBrace = cleaned.indexOf('{')
+      const lastBrace = cleaned.lastIndexOf('}')
+      
+      if (firstBrace === -1 || lastBrace === -1 || firstBrace >= lastBrace) {
+        throw new Error('无法在返回内容中找到有效的 JSON 结构')
+      }
+      
+      return cleaned.substring(firstBrace, lastBrace + 1)
+    }
+
+    let judgeResult
+    try {
+      const rawContent = data.choices[0].message.content
+      const cleanedJson = cleanJsonString(rawContent)
+      judgeResult = JSON.parse(cleanedJson)
+      
+      // 验证必需字段
+      if (!judgeResult.executive_summary || !judgeResult.charts_data) {
+        throw new Error('JSON 结构不完整，缺少必需字段')
+      }
+      
+    } catch (parseError: any) {
+      console.error('JSON 解析失败:', parseError)
+      console.error('原始内容:', data.choices[0].message.content)
+      throw new Error(`DeepSeek 返回的内容解析失败: ${parseError.message}`)
+    }
+
+    return c.json(judgeResult)
+
+  } catch (error: any) {
+    console.error('裁判分析失败:', error)
+    return c.json({ 
+      error: '裁判分析失败', 
+      message: error.message 
+    }, 500)
+  }
+})
+
 export default app
