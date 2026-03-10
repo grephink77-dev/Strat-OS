@@ -785,6 +785,7 @@ function formatPyramidStructure(text, team) {
   const color = team === 'blue' ? 'blue' : 'rose';
   
   // 🚨 清洗占位符文本（防止提示词泄漏）
+  // ⚠️ 保护白名单：【专家响应】： 使用【】标记，不会被以下正则误删
   text = text
     .replace(/[（(]底层事实\/数据支撑\s*\d+[)）]/g, '') // 移除 (底层事实/数据支撑 1)
     .replace(/[（(]分论点标题[)）]/g, '')               // 移除 (分论点标题)
@@ -792,6 +793,11 @@ function formatPyramidStructure(text, team) {
     .replace(/[（(].*?提出具体风险案例.*?[)）]/g, '') // 移除提示说明
     .replace(/\s+-\s+/g, '\n- ')                      // 规范化列表标记
     .trim();
+  
+  // 🔍 验证专家响应标记未被误删
+  if (text.includes('expertOverride') && !text.includes('【专家响应】')) {
+    console.warn('⚠️ [Pyramid] 专家响应标记可能被误删！');
+  }
   
   // 辅助函数：检测并高亮专家响应
   function highlightExpertResponse(line) {
@@ -907,24 +913,24 @@ function renderExecutiveBrief() {
             </div>
           </div>
           
-          <!-- Recharts 图表区 -->
+          <!-- Recharts 图表区（内联样式锁定高度）-->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <!-- 雷达图 -->
             <div class="bg-slate-900/50 rounded-xl border border-slate-700 p-4">
               <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">综合能力对比</h4>
-              <div id="radarChartContainer" class="w-full h-80"></div>
+              <div id="radarChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px;"></div>
             </div>
             
             <!-- 漏斗图 -->
             <div class="bg-slate-900/50 rounded-xl border border-slate-700 p-4">
               <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">客户转化漏斗</h4>
-              <div id="funnelChartContainer" class="w-full h-80"></div>
+              <div id="funnelChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px;"></div>
             </div>
             
             <!-- 柱状图 -->
             <div class="bg-slate-900/50 rounded-xl border border-slate-700 p-4">
               <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">价值链分布</h4>
-              <div id="barChartContainer" class="w-full h-80"></div>
+              <div id="barChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px;"></div>
             </div>
           </div>
           
@@ -943,35 +949,36 @@ function renderExecutiveBrief() {
   setTimeout(() => renderCharts(), 100);
 }
 
-// ========== Recharts 图表渲染（强制兜底策略）==========
-function renderCharts() {
-  console.log('📊 [Charts] Rendering...');
-  
-  // 🚨 强制 Fallback Mock 数据（确保图表无论如何都能渲染）
-  const mockRadarData = [
+// ========== 图表硬编码 Fallback 数据（核弹级兜底）==========
+const FALLBACK_CHART_DATA = {
+  radar: [
     { subject: '技术壁垒', A: 60, B: 60, fullMark: 100 },
     { subject: '成本控制', A: 60, B: 60, fullMark: 100 },
     { subject: '商业化能力', A: 60, B: 60, fullMark: 100 },
     { subject: '品牌影响力', A: 60, B: 60, fullMark: 100 },
     { subject: '渠道覆盖', A: 60, B: 60, fullMark: 100 }
-  ];
-  
-  const mockFunnelData = [
+  ],
+  funnel: [
     { name: '接触客户', value: 100 },
     { name: '意向测试', value: 60 },
     { name: '算账卡点', value: 30 },
     { name: '最终复购', value: 10 }
-  ];
-  
-  const mockBarData = [
+  ],
+  bar: [
     { name: '上游硬件', value: 33 },
     { name: '核心算法', value: 34 },
     { name: '下游集成', value: 33 }
-  ];
+  ]
+};
+
+// ========== Recharts 图表渲染（强制兜底策略）==========
+function renderCharts() {
+  console.log('📊 [Charts] Rendering...');
   
-  let radarData = mockRadarData;
-  let funnelData = mockFunnelData;
-  let barData = mockBarData;
+  // 🚨 强制渲染逻辑：finalChartData = (API 返回 && 长度 > 0) ? real : fallback
+  let radarData = FALLBACK_CHART_DATA.radar;
+  let funnelData = FALLBACK_CHART_DATA.funnel;
+  let barData = FALLBACK_CHART_DATA.bar;
   
   // 尝试从 judgeConclusion 读取真实数据
   if (judgeConclusion && judgeConclusion.charts_data) {
@@ -981,24 +988,24 @@ function renderCharts() {
       radarData = radar;
       console.log('✅ [Charts] Using real radar data');
     } else {
-      console.warn('⚠️ [Charts] Radar data invalid, using mock data');
+      console.warn('⚠️ [Charts] Radar data invalid, using FALLBACK');
     }
     
     if (funnel.length >= 3) {
       funnelData = funnel;
       console.log('✅ [Charts] Using real funnel data');
     } else {
-      console.warn('⚠️ [Charts] Funnel data invalid, using mock data');
+      console.warn('⚠️ [Charts] Funnel data invalid, using FALLBACK');
     }
     
     if (bar.length >= 2) {
       barData = bar;
       console.log('✅ [Charts] Using real bar data');
     } else {
-      console.warn('⚠️ [Charts] Bar data invalid, using mock data');
+      console.warn('⚠️ [Charts] Bar data invalid, using FALLBACK');
     }
   } else {
-    console.warn('⚠️ [Charts] No charts_data available, using all mock data');
+    console.warn('⚠️ [Charts] No charts_data, using ALL FALLBACK');
   }
   
   // McKinsey 绿色配色
