@@ -62,7 +62,7 @@ function renderHomePage() {
           <p class="text-slate-400 text-lg">Executive Business Intelligence Sandbox</p>
         </div>
 
-        <div class="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700 shadow-2xl">
+        <div class="bg-slate-900/60 backdrop-blur-md p-8 rounded-2xl border border-slate-700/50 hover:border-slate-500 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 shadow-2xl">
           <div class="space-y-6">
             <div>
               <label class="block text-slate-300 text-sm font-medium mb-2">目标公司或赛道</label>
@@ -250,7 +250,7 @@ function displayIntelligenceResults() {
         const results = data?.results || [];
         
         return `
-          <div class="bg-slate-900/50 p-6 rounded-xl border border-slate-700">
+          <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-slate-700/50 hover:border-slate-500 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
             <h3 class="text-${dim.color}-400 font-semibold mb-4 flex items-center gap-2">
               ${Icons.search}
               ${dim.title}
@@ -293,7 +293,7 @@ function renderRedBlueArena() {
       <div class="max-w-7xl mx-auto">
         ${renderStepper(1)}
         
-        <div class="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700 shadow-2xl">
+        <div class="bg-slate-900/60 backdrop-blur-md p-8 rounded-2xl border border-slate-700/50 hover:border-slate-500 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 shadow-2xl">
           <div class="flex items-center gap-3 mb-8">
             ${Icons.swords}
             <h2 class="text-2xl font-bold text-white">MoE 红蓝竞技场</h2>
@@ -307,7 +307,7 @@ function renderRedBlueArena() {
             </div>
             <div id="round1Container" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
               <!-- 蓝军卡片（明牌 Moonshot Kimi） -->
-              <div id="round1Blue" class="h-full flex flex-col bg-slate-900/50 p-6 rounded-xl border border-blue-800/50">
+              <div id="round1Blue" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-blue-800/50 hover:border-blue-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
                 <div class="flex items-center gap-2 mb-4">
                   <span class="text-2xl">🟦</span>
                   <div class="flex-1">
@@ -324,7 +324,7 @@ function renderRedBlueArena() {
               </div>
               
               <!-- 红军卡片（明牌 DeepSeek-V3） -->
-              <div id="round1Red" class="h-full flex flex-col bg-slate-900/50 p-6 rounded-xl border border-rose-800/50">
+              <div id="round1Red" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-rose-800/50 hover:border-rose-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
                 <div class="flex items-center gap-2 mb-4">
                   <span class="text-2xl">🟥</span>
                   <div class="flex-1">
@@ -349,7 +349,7 @@ function renderRedBlueArena() {
             </div>
             <div id="round2Container" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
               <!-- 蓝军卡片 -->
-              <div id="round2Blue" class="h-full flex flex-col bg-slate-900/50 p-6 rounded-xl border border-blue-800/50 opacity-50">
+              <div id="round2Blue" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-blue-800/50 hover:border-blue-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 opacity-50">
                 <div class="flex items-center gap-2 mb-4">
                   <span class="text-2xl">🟦</span>
                   <div class="flex-1">
@@ -363,7 +363,7 @@ function renderRedBlueArena() {
               </div>
               
               <!-- 红军卡片 -->
-              <div id="round2Red" class="h-full flex flex-col bg-slate-900/50 p-6 rounded-xl border border-rose-800/50 opacity-50">
+              <div id="round2Red" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-rose-800/50 hover:border-rose-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 opacity-50">
                 <div class="flex items-center gap-2 mb-4">
                   <span class="text-2xl">🟥</span>
                   <div class="flex-1">
@@ -454,6 +454,7 @@ function enableExpertOverride() {
 
 async function handleExpertOverride() {
   const input = document.getElementById('expertOverrideInput').value.trim();
+  const btn = document.getElementById('expertOverrideBtn');
   
   if (!input) {
     alert('请输入专家干预指令');
@@ -465,6 +466,20 @@ async function handleExpertOverride() {
   }
   
   console.log('🔧 [Expert Override] Triggering with:', input);
+  
+  // ⚡ 即时加载状态 - 禁用按钮并显示 spinner
+  btn.disabled = true;
+  btn.innerHTML = `
+    <svg class="animate-spin inline-block w-4 h-4 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+    ⚡ 重新推演中...
+  `;
+  btn.classList.add('opacity-60', 'cursor-not-allowed');
+  
+  // 全局页面淡入效果
+  document.getElementById('app').classList.add('animate-pulse');
   
   // 保存专家指令
   expertOverride = input;
@@ -478,6 +493,11 @@ async function handleExpertOverride() {
   
   // 重新渲染竞技场并重启辩论
   renderRedBlueArena();
+  
+  // 移除全局动画（400ms 后）
+  setTimeout(() => {
+    document.getElementById('app').classList.remove('animate-pulse');
+  }, 400);
 }
 
 async function callBlueTeam(round) {
@@ -488,12 +508,17 @@ async function callBlueTeam(round) {
   if (round === 2) {
     container.classList.remove('opacity-50');
     container.innerHTML = `
-      <div class="flex items-center gap-2 mb-4">
-        <span class="text-2xl">🟦</span>
-        <div class="flex-1">
-          <div class="text-blue-400 font-semibold text-base">蓝军反击</div>
-          <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
+      <div class="flex items-center justify-between gap-2 mb-4">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">🟦</span>
+          <div class="flex-1">
+            <div class="text-blue-400 font-semibold text-base">蓝军反击</div>
+            <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
+          </div>
         </div>
+        <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30">
+          <span class="inline-block animate-pulse">●</span> 推演中
+        </span>
       </div>
       <div class="flex-1 flex items-center justify-center text-slate-500">
         <div class="text-center">
@@ -583,12 +608,15 @@ function displayBlueTeamAnalysis(round, analysis) {
   const formattedContent = formatPyramidStructure(analysis, 'blue');
   
   container.innerHTML = `
-    <div class="flex items-center gap-2 mb-4">
-      <span class="text-2xl">🟦</span>
-      <div class="flex-1">
-        <div class="text-blue-400 font-semibold text-base">蓝军${round === 1 ? '立论' : '反击'}</div>
-        <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🟦</span>
+        <div class="flex-1">
+          <div class="text-blue-400 font-semibold text-base">蓝军${round === 1 ? '立论' : '反击'}</div>
+          <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
+        </div>
       </div>
+      <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">分析完成</span>
     </div>
     <div class="flex-1 space-y-3">
       ${formattedContent}
@@ -603,12 +631,17 @@ async function callRedTeam(round) {
   
   container.classList.remove('opacity-50');
   container.innerHTML = `
-    <div class="flex items-center gap-2 mb-4">
-      <span class="text-2xl">🟥</span>
-      <div class="flex-1">
-        <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
-        <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🟥</span>
+        <div class="flex-1">
+          <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
+          <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
+        </div>
       </div>
+      <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/10 text-amber-400 border border-amber-500/30">
+        <span class="inline-block animate-pulse">●</span> 推演中
+      </span>
     </div>
     <div class="flex-1 flex items-center justify-center text-slate-500">
       <div class="text-center">
@@ -702,12 +735,15 @@ function displayRedTeamCritique(round, critique) {
   const formattedContent = formatPyramidStructure(critique, 'red');
   
   container.innerHTML = `
-    <div class="flex items-center gap-2 mb-4">
-      <span class="text-2xl">🟥</span>
-      <div class="flex-1">
-        <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
-        <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
+    <div class="flex items-center justify-between gap-2 mb-4">
+      <div class="flex items-center gap-2">
+        <span class="text-2xl">🟥</span>
+        <div class="flex-1">
+          <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
+          <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
+        </div>
       </div>
+      <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">分析完成</span>
     </div>
     <div class="flex-1 space-y-3">
       ${formattedContent}
@@ -813,10 +849,10 @@ function formatPyramidStructure(text, team) {
   
   let html = '';
   
-  // 核心总论点
+  // 核心总论点 - 使用 white 和 McKinsey Green 强调
   if (coreMatch && coreMatch[1]) {
     const coreLine = highlightExpertResponse(coreMatch[1].trim());
-    html += `<div class="text-slate-100 font-semibold text-base leading-snug mb-3">${coreLine}</div>`;
+    html += `<div class="text-white font-bold text-lg leading-snug mb-4 p-3 bg-gradient-to-r from-slate-800/50 to-transparent rounded-lg border-l-4 border-[#00A6A6]">${coreLine}</div>`;
   }
   
   // 分论点
@@ -832,18 +868,21 @@ function formatPyramidStructure(text, team) {
             <div class="text-${color}-400 font-medium text-sm mb-2">${titleLine}</div>
             ${lines.slice(1).map(line => {
               const highlighted = highlightExpertResponse(line);
-              return `<p class="text-slate-400 text-xs leading-relaxed mb-1">${highlighted}</p>`;
+              // 检测数字并高亮
+              const withNumbers = highlighted.replace(/(\d+(?:\.\d+)?%?|\d+万|\d+亿)/g, '<span class="text-[#00A6A6] font-semibold">$1</span>');
+              return `<p class="text-slate-300 text-xs leading-relaxed mb-1">${withNumbers}</p>`;
             }).join('')}
           </div>
         `;
       }
     });
   } else {
-    // 如果没有匹配到结构化格式，使用普通渲染（也支持专家响应高亮）
+    // 如果没有匹配到结构化格式，使用普通渲染（也支持专家响应高亮和数字高亮）
     const lines = text.split('\n');
     html += lines.map(line => {
       const highlighted = highlightExpertResponse(line);
-      return `<p class="text-slate-400 text-sm leading-relaxed">${highlighted}</p>`;
+      const withNumbers = highlighted.replace(/(\d+(?:\.\d+)?%?|\d+万|\d+亿)/g, '<span class="text-[#00A6A6] font-semibold">$1</span>');
+      return `<p class="text-slate-300 text-sm leading-relaxed">${withNumbers}</p>`;
     }).join('');
   }
   
@@ -877,7 +916,7 @@ function renderExecutiveBrief() {
       <div class="max-w-7xl mx-auto">
         ${renderStepper(2)}
         
-        <div class="bg-slate-800/50 backdrop-blur-sm p-8 rounded-2xl border border-slate-700 shadow-2xl">
+        <div class="bg-slate-900/60 backdrop-blur-md p-8 rounded-2xl border border-slate-700/50 hover:border-slate-500 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 shadow-2xl">
           <div class="flex items-center gap-3 mb-8">
             ${Icons.target}
             <h2 class="text-2xl font-bold text-white">高管决策内参</h2>
@@ -886,49 +925,49 @@ function renderExecutiveBrief() {
           <!-- 三大洞察卡片 -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <!-- 钱往哪流 -->
-            <div class="bg-slate-900/50 p-6 rounded-xl border border-emerald-800/50">
+            <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-emerald-800/50 hover:border-emerald-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
               <div class="flex items-center gap-2 mb-4">
                 ${Icons.dollarSign}
                 <h3 class="text-emerald-400 font-semibold text-base">钱往哪流</h3>
               </div>
-              <p class="text-slate-400 text-sm leading-relaxed">${summary.money_flow || '无数据'}</p>
+              <p class="text-slate-300 text-sm leading-relaxed">${summary.money_flow || '无数据'}</p>
             </div>
             
             <!-- 痛点在哪 -->
-            <div class="bg-slate-900/50 p-6 rounded-xl border border-amber-800/50">
+            <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-amber-800/50 hover:border-amber-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
               <div class="flex items-center gap-2 mb-4">
                 ${Icons.alertTriangle}
                 <h3 class="text-amber-400 font-semibold text-base">痛点在哪</h3>
               </div>
-              <p class="text-slate-400 text-sm leading-relaxed">${summary.pain_points || '无数据'}</p>
+              <p class="text-slate-300 text-sm leading-relaxed">${summary.pain_points || '无数据'}</p>
             </div>
             
             <!-- 杠杆在哪 -->
-            <div class="bg-slate-900/50 p-6 rounded-xl border border-blue-800/50">
+            <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-blue-800/50 hover:border-blue-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
               <div class="flex items-center gap-2 mb-4">
                 ${Icons.link}
                 <h3 class="text-blue-400 font-semibold text-base">杠杆在哪</h3>
               </div>
-              <p class="text-slate-400 text-sm leading-relaxed">${summary.leverage || '无数据'}</p>
+              <p class="text-slate-300 text-sm leading-relaxed">${summary.leverage || '无数据'}</p>
             </div>
           </div>
           
           <!-- Recharts 图表区（内联样式锁定高度）-->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <!-- 雷达图 -->
-            <div class="bg-slate-900/50 rounded-xl border border-slate-700 p-4">
+            <div class="bg-slate-900/60 backdrop-blur-md rounded-xl border border-slate-700/50 hover:border-slate-500 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 p-4">
               <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">综合能力对比</h4>
               <div id="radarChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px;"></div>
             </div>
             
             <!-- 漏斗图 -->
-            <div class="bg-slate-900/50 rounded-xl border border-slate-700 p-4">
+            <div class="bg-slate-900/60 backdrop-blur-md rounded-xl border border-slate-700/50 hover:border-slate-500 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 p-4">
               <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">客户转化漏斗</h4>
               <div id="funnelChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px;"></div>
             </div>
             
             <!-- 柱状图 -->
-            <div class="bg-slate-900/50 rounded-xl border border-slate-700 p-4">
+            <div class="bg-slate-900/60 backdrop-blur-md rounded-xl border border-slate-700/50 hover:border-slate-500 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 p-4">
               <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">价值链分布</h4>
               <div id="barChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px;"></div>
             </div>
@@ -1025,12 +1064,19 @@ function renderCharts() {
     if (radarContainer) {
       const radarElement = React.createElement(ResponsiveContainer, { width: '100%', height: 300 },
         React.createElement(RadarChart, { data: radarData },
-          React.createElement(PolarGrid, { stroke: colors.secondary, strokeOpacity: 0.3 }),
+          React.createElement(PolarGrid, { stroke: '#1e293b', strokeOpacity: 0.5 }),
           React.createElement(PolarAngleAxis, { dataKey: 'subject', tick: { fill: '#94a3b8', fontSize: 11 } }),
-          React.createElement(PolarRadiusAxis, { angle: 90, domain: [0, 100], tick: { fill: '#64748b', fontSize: 10 } }),
+          React.createElement(PolarRadiusAxis, { angle: 90, domain: [0, 100], tick: { fill: '#94a3b8', fontSize: 10 } }),
           React.createElement(Radar, { name: '目标公司', dataKey: 'A', stroke: colors.primary, fill: colors.primary, fillOpacity: 0.5 }),
           React.createElement(Radar, { name: '行业均值', dataKey: 'B', stroke: colors.light, fill: colors.light, fillOpacity: 0.3 }),
-          React.createElement(Tooltip, { contentStyle: { backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' } }),
+          React.createElement(Tooltip, { 
+            contentStyle: { 
+              backgroundColor: '#0f172a', 
+              border: '1px solid #334155', 
+              borderRadius: '8px',
+              color: '#e2e8f0'
+            } 
+          }),
           React.createElement(Legend, { wrapperStyle: { fontSize: '11px', color: '#94a3b8' } })
         )
       );
@@ -1047,10 +1093,17 @@ function renderCharts() {
     if (funnelContainer) {
       const funnelElement = React.createElement(ResponsiveContainer, { width: '100%', height: 300 },
         React.createElement(BarChart, { data: funnelData, layout: 'vertical', margin: { left: 60, right: 20, top: 10, bottom: 10 } },
-          React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: colors.dark, strokeOpacity: 0.3 }),
+          React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: '#1e293b', strokeOpacity: 0.5 }),
           React.createElement(XAxis, { type: 'number', tick: { fill: '#94a3b8', fontSize: 11 } }),
           React.createElement(YAxis, { type: 'category', dataKey: 'name', tick: { fill: '#94a3b8', fontSize: 11 } }),
-          React.createElement(Tooltip, { contentStyle: { backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' } }),
+          React.createElement(Tooltip, { 
+            contentStyle: { 
+              backgroundColor: '#0f172a', 
+              border: '1px solid #334155', 
+              borderRadius: '8px',
+              color: '#e2e8f0'
+            } 
+          }),
           React.createElement(Bar, { dataKey: 'value', fill: colors.primary, radius: [0, 8, 8, 0] })
         )
       );
@@ -1067,10 +1120,17 @@ function renderCharts() {
     if (barContainer) {
       const barElement = React.createElement(ResponsiveContainer, { width: '100%', height: 300 },
         React.createElement(BarChart, { data: barData, margin: { left: 10, right: 10, top: 10, bottom: 30 } },
-          React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: colors.dark, strokeOpacity: 0.3 }),
+          React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: '#1e293b', strokeOpacity: 0.5 }),
           React.createElement(XAxis, { dataKey: 'name', tick: { fill: '#94a3b8', fontSize: 11 }, angle: -15, textAnchor: 'end' }),
           React.createElement(YAxis, { tick: { fill: '#94a3b8', fontSize: 11 } }),
-          React.createElement(Tooltip, { contentStyle: { backgroundColor: '#1e293b', border: '1px solid #334155', borderRadius: '8px' } }),
+          React.createElement(Tooltip, { 
+            contentStyle: { 
+              backgroundColor: '#0f172a', 
+              border: '1px solid #334155', 
+              borderRadius: '8px',
+              color: '#e2e8f0'
+            } 
+          }),
           React.createElement(Bar, { dataKey: 'value', fill: colors.secondary, radius: [8, 8, 0, 0] })
         )
       );
