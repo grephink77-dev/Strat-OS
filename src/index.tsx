@@ -714,10 +714,20 @@ app.post('/api/tts', async (c) => {
     const apiKey = c.env.SILICONFLOW_API_KEY
     
     if (!apiKey) {
-      return c.json({ error: '未配置 SILICONFLOW_API_KEY' }, 500)
+      console.error('❌ [TTS] Missing SILICONFLOW_API_KEY')
+      return c.json({ 
+        error: '未配置 SILICONFLOW_API_KEY',
+        message: '请在 Cloudflare Pages 设置中配置 SILICONFLOW_API_KEY 环境变量'
+      }, 500)
     }
 
     console.log('🔊 [TTS] Generating speech for text length:', text.length)
+    console.log('🔧 [TTS] Using API:', {
+      url: 'https://api.siliconflow.cn/v1/audio/speech',
+      model: 'fishaudio/fish-speech-1.5',
+      voice: 'male-qn-qingse',
+      apiKeyPrefix: apiKey.substring(0, 20) + '...'
+    })
 
     const response = await fetch('https://api.siliconflow.cn/v1/audio/speech', {
       method: 'POST',
@@ -734,12 +744,28 @@ app.post('/api/tts', async (c) => {
       })
     })
 
+    // 🚨 强制暴露真实错误信息
     if (!response.ok) {
-      const errorText = await response.text()
-      console.error('❌ [TTS] API Error:', response.status, errorText)
-      throw new Error(`TTS API 请求失败: ${response.status}`)
+      let errorDetail = ''
+      try {
+        const errData = await response.json()
+        errorDetail = JSON.stringify(errData)
+        console.error('❌ [TTS] SiliconFlow API JSON Error:', response.status, errData)
+      } catch (parseError) {
+        errorDetail = await response.text()
+        console.error('❌ [TTS] SiliconFlow API Text Error:', response.status, errorDetail)
+      }
+      
+      // 返回详细错误信息给前端
+      return c.json({ 
+        error: `SiliconFlow TTS API 请求失败 [HTTP ${response.status}]`,
+        message: errorDetail,
+        status: response.status,
+        url: 'https://api.siliconflow.cn/v1/audio/speech'
+      }, 500)
     }
 
+    // ✅ 正确返回 ArrayBuffer 二进制流
     const audioBuffer = await response.arrayBuffer()
     console.log('✅ [TTS] Audio generated:', audioBuffer.byteLength, 'bytes')
 
@@ -751,10 +777,11 @@ app.post('/api/tts', async (c) => {
     })
 
   } catch (error: any) {
-    console.error('❌ [TTS] Error:', error)
+    console.error('❌ [TTS] Unexpected error:', error)
     return c.json({ 
-      error: '语音合成失败', 
-      message: error.message 
+      error: '语音合成失败（捕获异常）', 
+      message: error.message || error.toString(),
+      stack: error.stack
     }, 500)
   }
 })
@@ -764,10 +791,17 @@ app.post('/api/generate-image', async (c) => {
   try {
     console.log('🎨 [Image] Generating McKinsey-style business visualization...')
 
+    // 🔥 硬编码真实凭证（不依赖环境变量）
     const API_KEY = '8b57d8db-02fd-420f-885d-664c17a7d0f3'
     const ENDPOINT = 'ep-20260312204418-wgfqk'
     
     const prompt = 'Minimalist futuristic business strategy concept, abstract data visualization, glowing cyan and dark blue lines, McKinsey style, ultra-high resolution, 8k.'
+
+    console.log('🔧 [Image] Using hardcoded credentials:', {
+      url: 'https://ark.cn-beijing.volces.com/api/v3/images/generations',
+      model: ENDPOINT,
+      apiKeyPrefix: API_KEY.substring(0, 20) + '...'
+    })
 
     const response = await fetch('https://ark.cn-beijing.volces.com/api/v3/images/generations', {
       method: 'POST',
@@ -785,17 +819,39 @@ app.post('/api/generate-image', async (c) => {
       })
     })
 
+    // 🚨 强制暴露真实错误信息
     if (!response.ok) {
-      const errorText = await response.text()
-      console.error('❌ [Image] Volcengine API Error:', response.status, errorText)
-      throw new Error(`Image Generation API 请求失败: ${response.status}`)
+      let errorDetail = ''
+      try {
+        const errData = await response.json()
+        errorDetail = JSON.stringify(errData)
+        console.error('❌ [Image] Volcengine API JSON Error:', response.status, errData)
+      } catch (parseError) {
+        errorDetail = await response.text()
+        console.error('❌ [Image] Volcengine API Text Error:', response.status, errorDetail)
+      }
+      
+      // 返回详细错误信息给前端
+      return c.json({ 
+        error: `火山引擎 API 请求失败 [HTTP ${response.status}]`,
+        message: errorDetail,
+        status: response.status,
+        url: 'https://ark.cn-beijing.volces.com/api/v3/images/generations'
+      }, 500)
     }
 
     const data = await response.json()
-    const imageUrl = data.data[0]?.url
+    console.log('📦 [Image] Response data:', data)
+    
+    const imageUrl = data.data?.[0]?.url
     
     if (!imageUrl) {
-      throw new Error('未返回图片 URL')
+      console.error('❌ [Image] No URL in response:', data)
+      return c.json({ 
+        error: '未返回图片 URL', 
+        message: '火山引擎响应中未包含图片 URL',
+        responseData: data
+      }, 500)
     }
 
     console.log('✅ [Image] Image generated:', imageUrl)
@@ -803,10 +859,11 @@ app.post('/api/generate-image', async (c) => {
     return c.json({ imageUrl })
 
   } catch (error: any) {
-    console.error('❌ [Image] Error:', error)
+    console.error('❌ [Image] Unexpected error:', error)
     return c.json({ 
-      error: '图片生成失败', 
-      message: error.message 
+      error: '图片生成失败（捕获异常）', 
+      message: error.message || error.toString(),
+      stack: error.stack
     }, 500)
   }
 })
