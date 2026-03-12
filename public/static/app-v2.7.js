@@ -1128,6 +1128,23 @@ function renderExecutiveBrief() {
             </div>
           </div>
           
+          <!-- 🌉 阶段 3→4 桥梁：引导语与按钮 -->
+          <div class="mt-12 p-6 bg-gradient-to-r from-purple-900/30 to-red-900/30 backdrop-blur-md rounded-xl border-2 border-purple-700/50 text-center">
+            <p class="text-purple-300 text-lg font-medium mb-4">
+              ✅ 红蓝博弈已结束，数据分析完成
+            </p>
+            <p class="text-slate-400 text-sm mb-6">
+              请前往阶段四生成终极战略裁决
+            </p>
+            <button 
+              onclick="navigateToStep(3)" 
+              class="px-8 py-4 bg-gradient-to-r from-purple-600 to-red-600 hover:from-purple-500 hover:to-red-500 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 mx-auto animate-pulse"
+            >
+              ${Icons.crown}
+              <span>前往阶段四：终极裁决</span>
+            </button>
+          </div>
+          
           <button 
             onclick="renderHomePage()" 
             class="mt-8 w-full bg-slate-700 hover:bg-slate-600 text-slate-300 font-semibold py-4 px-6 rounded-lg transition-all"
@@ -1624,20 +1641,26 @@ ${debateRounds.round2.red || '无数据'}
     
     // 处理 TTS 结果
     let audioUrl = null;
+    let ttsError = null;
     if (ttsResult2.status === 'fulfilled' && ttsResult2.value instanceof Blob) {
       audioUrl = URL.createObjectURL(ttsResult2.value);
       console.log('✅ [Executive] TTS generated, audio URL:', audioUrl);
     } else {
-      console.error('❌ [Executive] TTS generation failed:', ttsResult2.reason);
+      const reason = ttsResult2.reason || ttsResult2.value;
+      ttsError = reason?.message || reason?.error || reason?.toString() || '未知错误';
+      console.error('❌ [Executive] TTS generation failed:', ttsError);
     }
     
     // 处理配图结果
     let imageUrl = null;
+    let imageError = null;
     if (imageResult2.status === 'fulfilled' && imageResult2.value.imageUrl) {
       imageUrl = imageResult2.value.imageUrl;
       console.log('✅ [Executive] Image generated:', imageUrl);
     } else {
-      console.error('❌ [Executive] Image generation failed:', imageResult2.reason);
+      const reason = imageResult2.reason || imageResult2.value;
+      imageError = reason?.message || reason?.error || reason?.toString() || '未知错误';
+      console.error('❌ [Executive] Image generation failed:', imageError);
     }
     
     // 渲染最终结果
@@ -1671,6 +1694,18 @@ ${debateRounds.round2.red || '无数据'}
               />
             </div>
           </div>
+          ` : imageError ? `
+          <!-- 图片生成失败警示框 -->
+          <div class="bg-red-900/40 backdrop-blur-md p-6 rounded-xl border-2 border-red-600/70">
+            <h3 class="text-red-300 font-bold mb-3 flex items-center gap-2">
+              <span>🚨</span>
+              <span>图片生成失败</span>
+            </h3>
+            <div class="bg-red-950/50 p-4 rounded-lg border border-red-800/50">
+              <p class="text-red-200 text-sm font-mono break-words">${imageError}</p>
+            </div>
+            <p class="text-slate-400 text-xs mt-3">请检查：1) 火山引擎 API 配置 2) 网络连接 3) API 配额</p>
+          </div>
           ` : ''}
         </div>
         
@@ -1690,6 +1725,18 @@ ${debateRounds.round2.red || '无数据'}
             <source src="${audioUrl}" type="audio/mpeg">
             您的浏览器不支持音频播放
           </audio>
+        </div>
+        ` : ttsError ? `
+        <!-- TTS 生成失败警示框 -->
+        <div class="bg-red-900/40 backdrop-blur-md p-6 rounded-xl border-2 border-red-600/70">
+          <h3 class="text-red-300 font-bold mb-3 flex items-center gap-2">
+            <span>🚨</span>
+            <span>语音生成失败</span>
+          </h3>
+          <div class="bg-red-950/50 p-4 rounded-lg border border-red-800/50">
+            <p class="text-red-200 text-sm font-mono break-words">${ttsError}</p>
+          </div>
+          <p class="text-slate-400 text-xs mt-3">请检查：1) SiliconFlow API 配置 2) 网络连接 3) API 配额</p>
         </div>
         ` : ''}
       </div>
