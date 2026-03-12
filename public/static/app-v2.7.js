@@ -43,7 +43,8 @@ const Icons = {
   link: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`,
   zap: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
   userCheck: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`,
-  mic: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>`
+  mic: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>`,
+  crown: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l3 7 7-3-7 13H9L2 6l7 3 3-7z"/></svg>`
 };
 
 // ========== 步骤 0: 首页 ==========
@@ -131,12 +132,13 @@ async function handleLaunch() {
   renderIntelligencePage();
 }
 
-// ========== 步骤导航栏组件 (修改第二步名称) ==========
+// ========== 步骤导航栏组件 (四个独立 Tab) ==========
 function renderStepper(activeStep) {
   const steps = [
     { name: '情报侦察', icon: Icons.search },
-    { name: 'MoE 红蓝竞技场', icon: Icons.swords }, // 修改为 MoE 红蓝竞技场
-    { name: '决策内参', icon: Icons.target }
+    { name: 'MoE 红蓝竞技场', icon: Icons.swords },
+    { name: '决策内参', icon: Icons.target },
+    { name: '终极裁决', icon: Icons.crown } // 新增第四个 Tab
   ];
   
   return `
@@ -307,35 +309,35 @@ function renderRedBlueArena() {
               第一轮辩论
             </div>
             <div id="round1Container" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-              <!-- 蓝军卡片（明牌 Moonshot Kimi） -->
+              <!-- 蓝方卡片（明牌 Moonshot Kimi） -->
               <div id="round1Blue" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-blue-800/50 hover:border-blue-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
                 <div class="flex items-center gap-2 mb-4">
                   <span class="text-2xl">🟦</span>
                   <div class="flex-1">
-                    <div class="text-blue-400 font-semibold text-base">蓝军：产业链专家</div>
+                    <div class="text-blue-400 font-semibold text-base">蓝方：产业链专家</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
                   </div>
                 </div>
                 <div class="flex-1 flex items-center justify-center text-slate-500">
                   <div class="text-center">
                     <div class="inline-block animate-spin rounded-full h-10 w-10 border-b-2 border-blue-400 mb-3"></div>
-                    <p class="text-sm">正在生成蓝军立论...</p>
+                    <p class="text-sm">正在生成蓝方立论...</p>
                   </div>
                 </div>
               </div>
               
-              <!-- 红军卡片（明牌 DeepSeek-V3） -->
+              <!-- 红方卡片（明牌 DeepSeek-V3） -->
               <div id="round1Red" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-rose-800/50 hover:border-rose-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
                 <div class="flex items-center gap-2 mb-4">
                   <span class="text-2xl">🟥</span>
                   <div class="flex-1">
-                    <div class="text-rose-400 font-semibold text-base">红军：极值风控总监</div>
+                    <div class="text-rose-400 font-semibold text-base">红方：极值风控总监</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
                   </div>
                 </div>
                 <div class="flex-1 flex items-center justify-center text-slate-500">
                   <div class="text-center">
-                    <p class="text-sm">等待蓝军完成...</p>
+                    <p class="text-sm">等待蓝方完成...</p>
                   </div>
                 </div>
               </div>
@@ -349,12 +351,12 @@ function renderRedBlueArena() {
               第二轮辩论
             </div>
             <div id="round2Container" class="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-              <!-- 蓝军卡片 -->
+              <!-- 蓝方卡片 -->
               <div id="round2Blue" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-blue-800/50 hover:border-blue-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 opacity-50">
                 <div class="flex items-center gap-2 mb-4">
                   <span class="text-2xl">🟦</span>
                   <div class="flex-1">
-                    <div class="text-blue-400 font-semibold text-base">蓝军反击</div>
+                    <div class="text-blue-400 font-semibold text-base">蓝方反击</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
                   </div>
                 </div>
@@ -363,12 +365,12 @@ function renderRedBlueArena() {
                 </div>
               </div>
               
-              <!-- 红军卡片 -->
+              <!-- 红方卡片 -->
               <div id="round2Red" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-rose-800/50 hover:border-rose-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 opacity-50">
                 <div class="flex items-center gap-2 mb-4">
                   <span class="text-2xl">🟥</span>
                   <div class="flex-1">
-                    <div class="text-rose-400 font-semibold text-base">红军终审</div>
+                    <div class="text-rose-400 font-semibold text-base">红方终审</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
                   </div>
                 </div>
@@ -645,7 +647,7 @@ async function callBlueTeam(round) {
         <div class="flex items-center gap-2">
           <span class="text-2xl">🟦</span>
           <div class="flex-1">
-            <div class="text-blue-400 font-semibold text-base">蓝军反击</div>
+            <div class="text-blue-400 font-semibold text-base">蓝方反击</div>
             <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
           </div>
         </div>
@@ -710,14 +712,14 @@ async function callBlueTeam(round) {
       <div class="flex items-center gap-2 mb-4">
         <span class="text-2xl">🟦</span>
         <div class="flex-1">
-          <div class="text-blue-400 font-semibold text-base">蓝军${round === 1 ? '立论' : '反击'}</div>
+          <div class="text-blue-400 font-semibold text-base">蓝方${round === 1 ? '立论' : '反击'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
         </div>
       </div>
       <div class="flex-1 bg-red-900/30 border-2 border-red-700 rounded-lg p-4">
         <div class="flex items-center gap-2 text-red-400 mb-3">
           ${Icons.alertTriangle}
-          <span class="font-semibold text-base">🚨 蓝军 API 调用失败</span>
+          <span class="font-semibold text-base">🚨 蓝方 API 调用失败</span>
         </div>
         <div class="space-y-2">
           <p class="text-red-300 text-sm font-mono leading-relaxed">${error.message}</p>
@@ -745,7 +747,7 @@ function displayBlueTeamAnalysis(round, analysis) {
       <div class="flex items-center gap-2">
         <span class="text-2xl">🟦</span>
         <div class="flex-1">
-          <div class="text-blue-400 font-semibold text-base">蓝军${round === 1 ? '立论' : '反击'}</div>
+          <div class="text-blue-400 font-semibold text-base">蓝方${round === 1 ? '立论' : '反击'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
         </div>
       </div>
@@ -768,7 +770,7 @@ async function callRedTeam(round) {
       <div class="flex items-center gap-2">
         <span class="text-2xl">🟥</span>
         <div class="flex-1">
-          <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
+          <div class="text-rose-400 font-semibold text-base">红方${round === 1 ? '质疑' : '终审'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
         </div>
       </div>
@@ -836,14 +838,14 @@ async function callRedTeam(round) {
       <div class="flex items-center gap-2 mb-4">
         <span class="text-2xl">🟥</span>
         <div class="flex-1">
-          <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
+          <div class="text-rose-400 font-semibold text-base">红方${round === 1 ? '质疑' : '终审'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
         </div>
       </div>
       <div class="flex-1 bg-red-900/30 border-2 border-red-700 rounded-lg p-4">
         <div class="flex items-center gap-2 text-red-400 mb-3">
           ${Icons.alertTriangle}
-          <span class="font-semibold text-base">🚨 红军 API 调用失败</span>
+          <span class="font-semibold text-base">🚨 红方 API 调用失败</span>
         </div>
         <div class="space-y-2">
           <p class="text-red-300 text-sm font-mono leading-relaxed">${error.message}</p>
@@ -851,7 +853,7 @@ async function callRedTeam(round) {
             <p>请求详情：</p>
             <p class="ml-2">• 公司: ${companyName}</p>
             <p class="ml-2">• 场景: ${selectedScenario}</p>
-            <p class="ml-2">• 蓝军立论: ${blueAnalysis ? '已传递' : '缺失'}</p>
+            <p class="ml-2">• 蓝方立论: ${blueAnalysis ? '已传递' : '缺失'}</p>
             <p class="ml-2">• 专家指令: ${expertOverride || '(无)'}</p>
           </div>
         </div>
@@ -872,7 +874,7 @@ function displayRedTeamCritique(round, critique) {
       <div class="flex items-center gap-2">
         <span class="text-2xl">🟥</span>
         <div class="flex-1">
-          <div class="text-rose-400 font-semibold text-base">红军${round === 1 ? '质疑' : '终审'}</div>
+          <div class="text-rose-400 font-semibold text-base">红方${round === 1 ? '质疑' : '终审'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
         </div>
       </div>
@@ -882,6 +884,23 @@ function displayRedTeamCritique(round, critique) {
       ${formattedContent}
     </div>
   `;
+  
+  // ⚡ 关键修复：检测红方第二轮完成后立即解锁"决策内参"按钮
+  if (round === 2) {
+    console.log('⚡ [Stream Fix] 红方第二轮完成，立即解锁决策内参按钮！');
+    
+    // 强制设置辩论状态为完成
+    window.isDebateFinished = true;
+    
+    // 立即解锁并点亮"决策内参"按钮
+    const nextStepBtn = document.getElementById('proceedToJudgeBtn');
+    if (nextStepBtn) {
+      nextStepBtn.disabled = false;
+      nextStepBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+      nextStepBtn.classList.add('animate-pulse', 'shadow-lg', 'shadow-emerald-500/50');
+      console.log('✅ [Stream Fix] 决策内参按钮已解锁并高亮');
+    }
+  }
 }
 
 // ========== 裁判 API 调用 ==========
@@ -893,18 +912,18 @@ async function callJudgeAPI() {
     const debateTranscript = `
 【第一轮辩论】
 
-蓝军立论：
+蓝方立论：
 ${debateRounds.round1.blue || '无数据'}
 
-红军质疑：
+红方质疑：
 ${debateRounds.round1.red || '无数据'}
 
 【第二轮辩论】
 
-蓝军反击：
+蓝方反击：
 ${debateRounds.round2.blue || '无数据'}
 
-红军终审：
+红方终审：
 ${debateRounds.round2.red || '无数据'}
 `;
 
@@ -936,9 +955,9 @@ ${debateRounds.round2.red || '无数据'}
     // 如果裁判 API 失败，使用假数据占位
     judgeConclusion = {
       executive_summary: {
-        money_flow: '两轮辩论已完成，红蓝双方对钱流分析各持己见。蓝军关注供应链整合和成本优势，红军警告低毛利模式下的现金流风险。',
-        pain_points: '蓝军指出客户对价格敏感，红军反驳称低价策略可能导致品牌认知错位，无法满足高端客户需求。',
-        leverage: '蓝军认为规模化是杠杆，红军提出技术创新才是长期护城河。两方观点需要结合市场测试数据进一步验证。'
+        money_flow: '两轮辩论已完成，红蓝双方对钱流分析各持己见。蓝方关注供应链整合和成本优势，红方警告低毛利模式下的现金流风险。',
+        pain_points: '蓝方指出客户对价格敏感，红方反驳称低价策略可能导致品牌认知错位，无法满足高端客户需求。',
+        leverage: '蓝方认为规模化是杠杆，红方提出技术创新才是长期护城河。两方观点需要结合市场测试数据进一步验证。'
       },
       charts_data: {
         radar: [],
@@ -1109,31 +1128,6 @@ function renderExecutiveBrief() {
             </div>
           </div>
           
-          <!-- ========== Stage 4: 董事会终极战略裁决 ========== -->
-          <div class="mt-12 p-8 bg-gradient-to-br from-red-950/40 via-slate-900/60 to-purple-950/40 backdrop-blur-md rounded-2xl border-2 border-red-800/50 shadow-[0_0_30px_rgba(220,38,38,0.3)]">
-            <div class="flex items-center justify-between mb-6">
-              <div class="flex items-center gap-3">
-                <span class="text-3xl">🎯</span>
-                <h2 class="text-2xl font-bold text-red-300">阶段四：董事会终极战略裁决</h2>
-              </div>
-              <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-300 border border-red-500/50">Executive Summary</span>
-            </div>
-            
-            <div id="stage4Container" class="space-y-6">
-              <div class="text-center">
-                <button 
-                  id="generateExecutiveBtn"
-                  class="px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 mx-auto"
-                  onclick="generateExecutiveSummary()"
-                >
-                  <span class="text-xl">🚀</span>
-                  <span>生成终极裁决与商业全景图</span>
-                </button>
-                <p class="text-slate-400 text-sm mt-3">并行执行：战略判断生成 + 语音播报 + 麦肯锡级配图</p>
-              </div>
-            </div>
-          </div>
-          
           <button 
             onclick="renderHomePage()" 
             class="mt-8 w-full bg-slate-700 hover:bg-slate-600 text-slate-300 font-semibold py-4 px-6 rounded-lg transition-all"
@@ -1147,6 +1141,52 @@ function renderExecutiveBrief() {
   
   // 渲染图表
   setTimeout(() => renderCharts(), 100);
+}
+
+// ========== 步骤 4: 终极裁决（独立 Tab）==========
+function renderUltimateDecision() {
+  console.log('🎯 [Step 4] Rendering Ultimate Decision...');
+  currentStep = 4;
+  const app = document.getElementById('app');
+  
+  app.innerHTML = `
+    <div class="min-h-screen bg-[#051C2C] p-8">
+      <div class="max-w-7xl mx-auto">
+        ${renderStepper(3)}
+        
+        <div class="mt-12 p-8 bg-gradient-to-br from-red-950/40 via-slate-900/60 to-purple-950/40 backdrop-blur-md rounded-2xl border-2 border-red-800/50 shadow-[0_0_30px_rgba(220,38,38,0.3)]">
+          <div class="flex items-center justify-between mb-6">
+            <div class="flex items-center gap-3">
+              ${Icons.crown}
+              <h2 class="text-2xl font-bold text-red-300">董事会终极战略裁决</h2>
+            </div>
+            <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-300 border border-red-500/50">Executive Summary</span>
+          </div>
+          
+          <div id="stage4Container" class="space-y-6">
+            <div class="text-center">
+              <button 
+                id="generateExecutiveBtn"
+                class="px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 mx-auto"
+                onclick="generateExecutiveSummary()"
+              >
+                <span class="text-xl">🚀</span>
+                <span>生成终极裁决与商业全景图</span>
+              </button>
+              <p class="text-slate-400 text-sm mt-3">并行执行：战略判断生成 + 语音播报 + 麦肯锡级配图</p>
+            </div>
+          </div>
+          
+          <button 
+            onclick="renderHomePage()" 
+            class="mt-8 w-full bg-slate-700 hover:bg-slate-600 text-slate-300 font-semibold py-4 px-6 rounded-lg transition-all"
+          >
+            返回首页
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
 }
 
 // ========== 图表硬编码 Fallback 数据（核弹级兜底）==========
@@ -1419,6 +1459,10 @@ function navigateToStep(step) {
     renderIntelligencePage();
   } else if (step === 2 && debateRounds.round1.blue) {
     renderRedBlueArena();
+  } else if (step === 2 && judgeConclusion) {
+    renderExecutiveBrief();
+  } else if (step === 3) {
+    renderUltimateDecision();
   } else {
     alert('该步骤尚未完成，无法跳转');
   }
@@ -1520,18 +1564,18 @@ async function generateExecutiveSummary() {
     const debateTranscript = `
 【第一轮辩论】
 
-蓝军立论：
+蓝方立论：
 ${debateRounds.round1.blue || '无数据'}
 
-红军质疑：
+红方质疑：
 ${debateRounds.round1.red || '无数据'}
 
 【第二轮辩论】
 
-蓝军反击：
+蓝方反击：
 ${debateRounds.round2.blue || '无数据'}
 
-红军终审：
+红方终审：
 ${debateRounds.round2.red || '无数据'}
 `;
     
@@ -1668,7 +1712,7 @@ ${debateRounds.round2.red || '无数据'}
 window.renderHomePage = renderHomePage;
 window.renderRedBlueArena = renderRedBlueArena;
 window.renderExecutiveBrief = renderExecutiveBrief;
-window.navigateToStep = navigateToStep;
+window.renderUltimateDecision = renderUltimateDecision;
 window.generateExecutiveSummary = generateExecutiveSummary;
 
 console.log('✅ [App] v2.7.0 Stage 4 Ultimate Evolution script loaded');
