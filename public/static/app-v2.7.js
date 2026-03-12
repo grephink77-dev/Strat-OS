@@ -1614,7 +1614,18 @@ ${debateRounds.round2.red || '无数据'}
           <!-- 麦肯锡级配图 -->
           <div class="bg-slate-900/30 backdrop-blur-md p-4 rounded-xl border border-slate-700/50">
             <h3 class="text-lg font-bold text-slate-300 mb-4 text-center">商业全景可视化</h3>
-            <img src="${imageUrl}" alt="McKinsey Business Visualization" class="w-full rounded-lg shadow-lg" />
+            <div class="relative">
+              <!-- 加载骨架 (图片加载前显示) -->
+              <div id="imageSkeleton" class="absolute inset-0 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-lg animate-pulse"></div>
+              <!-- 实际图片 -->
+              <img 
+                src="${imageUrl}" 
+                alt="McKinsey Business Visualization" 
+                class="w-full rounded-lg shadow-lg relative z-10 opacity-0 transition-opacity duration-500" 
+                onload="this.classList.add('opacity-100'); document.getElementById('imageSkeleton').style.display='none';"
+                onerror="this.style.display='none'; document.getElementById('imageSkeleton').innerHTML='<div class=\\'flex items-center justify-center h-64 text-slate-400\\'>图片加载失败</div>';"
+              />
+            </div>
           </div>
           ` : ''}
         </div>
@@ -1626,7 +1637,12 @@ ${debateRounds.round2.red || '无数据'}
             <span>🔊</span>
             <span>高管语音汇报</span>
           </h3>
-          <audio controls class="w-full" autoplay>
+          <audio 
+            controls 
+            class="w-full" 
+            autoplay
+            onerror="console.error('❌ Audio playback failed'); this.parentElement.innerHTML += '<p class=\\'text-red-400 text-sm mt-2\\'>音频播放失败</p>';"
+          >
             <source src="${audioUrl}" type="audio/mpeg">
             您的浏览器不支持音频播放
           </audio>
