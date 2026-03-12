@@ -795,7 +795,7 @@ app.post('/api/generate-image', async (c) => {
     const API_KEY = '8b57d8db-02fd-420f-885d-664c17a7d0f3'
     const ENDPOINT = 'ep-20260312204418-wgfqk'
     
-    const prompt = 'Minimalist futuristic business strategy concept, abstract data visualization, glowing cyan and dark blue lines, McKinsey style, ultra-high resolution, 8k.'
+    const prompt = 'Minimalist futuristic business strategy concept, abstract data visualization, glowing cyan and dark blue lines, McKinsey consulting style, professional, ultra high resolution, 8k.'
 
     console.log('🔧 [Image] Using hardcoded credentials:', {
       url: 'https://ark.cn-beijing.volces.com/api/v3/images/generations',
@@ -803,28 +803,35 @@ app.post('/api/generate-image', async (c) => {
       apiKeyPrefix: API_KEY.substring(0, 20) + '...'
     })
 
+    // 🔥 强制硬编码请求体（严格按照火山引擎 API 文档）
+    const requestBody = {
+      model: ENDPOINT,
+      prompt: prompt,
+      n: 1,
+      size: '1024x1024',
+      response_format: 'url'
+    }
+
+    console.log('📦 [Image] Request body:', JSON.stringify(requestBody, null, 2))
+
     const response = await fetch('https://ark.cn-beijing.volces.com/api/v3/images/generations', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${API_KEY}`,
         'Content-Type': 'application/json'
       },
-      body: JSON.stringify({
-        model: ENDPOINT,
-        prompt: prompt,
-        n: 1,
-        size: '1024x1024',
-        quality: 'standard',
-        response_format: 'url'
-      })
+      body: JSON.stringify(requestBody)
     })
+
+    console.log('📡 [Image] Response status:', response.status, response.statusText)
 
     // 🚨 强制暴露真实错误信息
     if (!response.ok) {
       let errorDetail = ''
+      let errData = null
       try {
-        const errData = await response.json()
-        errorDetail = JSON.stringify(errData)
+        errData = await response.json()
+        errorDetail = JSON.stringify(errData, null, 2)
         console.error('❌ [Image] Volcengine API JSON Error:', response.status, errData)
       } catch (parseError) {
         errorDetail = await response.text()
@@ -835,13 +842,15 @@ app.post('/api/generate-image', async (c) => {
       return c.json({ 
         error: `火山引擎 API 请求失败 [HTTP ${response.status}]`,
         message: errorDetail,
+        errorData: errData,
         status: response.status,
-        url: 'https://ark.cn-beijing.volces.com/api/v3/images/generations'
+        url: 'https://ark.cn-beijing.volces.com/api/v3/images/generations',
+        requestBody: requestBody
       }, 500)
     }
 
     const data = await response.json()
-    console.log('📦 [Image] Response data:', data)
+    console.log('📦 [Image] Response data:', JSON.stringify(data, null, 2))
     
     const imageUrl = data.data?.[0]?.url
     
