@@ -42,7 +42,8 @@ const Icons = {
   dollarSign: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
   link: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>`,
   zap: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
-  userCheck: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`
+  userCheck: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`,
+  mic: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>`
 };
 
 // ========== 步骤 0: 首页 ==========
@@ -385,12 +386,21 @@ function renderRedBlueArena() {
               <h3 class="text-purple-300 font-semibold text-base">专家干预 (Expert Override)</h3>
             </div>
             <div class="space-y-4">
-              <textarea 
-                id="expertOverrideInput"
-                class="w-full bg-slate-900/70 text-slate-200 border border-purple-600/50 rounded-lg px-4 py-3 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all resize-none"
-                rows="3"
-                placeholder="作为行业专家，你可以直接推翻假设（例如：按核心零部件成本明年下降30%重算）..."
-              ></textarea>
+              <div class="relative">
+                <textarea 
+                  id="expertOverrideInput"
+                  class="w-full bg-slate-900/70 text-slate-200 border border-purple-600/50 rounded-lg px-4 py-3 pr-14 focus:outline-none focus:ring-2 focus:ring-purple-500 transition-all resize-none"
+                  rows="3"
+                  placeholder="作为行业专家，你可以直接推翻假设（例如：按核心零部件成本明年下降30%重算）..."
+                ></textarea>
+                <button 
+                  id="voiceInputBtn"
+                  class="absolute right-3 top-3 w-8 h-8 flex items-center justify-center rounded-full bg-purple-600/20 hover:bg-purple-600/40 border border-purple-500/50 text-purple-300 hover:text-purple-200 transition-all group"
+                  title="语音输入"
+                >
+                  <span class="group-hover:scale-110 transition-transform">${Icons.mic}</span>
+                </button>
+              </div>
               <button 
                 id="expertOverrideBtn"
                 class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-semibold py-3 px-6 rounded-lg transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
@@ -450,6 +460,96 @@ function enableExpertOverride() {
   const btn = document.getElementById('expertOverrideBtn');
   btn.disabled = false;
   btn.onclick = handleExpertOverride;
+  
+  // 🎤 启用语音输入按钮
+  const voiceBtn = document.getElementById('voiceInputBtn');
+  if (voiceBtn) {
+    voiceBtn.onclick = handleVoiceInput;
+  }
+}
+
+// 🎤 语音输入处理函数 (Web Speech API)
+function handleVoiceInput() {
+  const input = document.getElementById('expertOverrideInput');
+  const voiceBtn = document.getElementById('voiceInputBtn');
+  
+  // 检查浏览器支持
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  
+  if (!SpeechRecognition) {
+    alert('⚠️ 您的浏览器不支持语音识别功能\n\n建议使用 Chrome、Edge 或 Safari 浏览器');
+    return;
+  }
+  
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'zh-CN'; // 中文识别
+  recognition.continuous = false; // 单次识别
+  recognition.interimResults = false; // 不需要中间结果
+  
+  // 开始识别时的样式变化
+  voiceBtn.classList.add('bg-red-500/50', 'border-red-400', 'text-red-200');
+  voiceBtn.classList.remove('bg-purple-600/20', 'border-purple-500/50', 'text-purple-300');
+  voiceBtn.innerHTML = `
+    <span class="relative flex h-5 w-5">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-5 w-5">
+        ${Icons.mic}
+      </span>
+    </span>
+  `;
+  input.placeholder = '🎤 正在聆听...';
+  
+  console.log('🎤 [Voice] Starting speech recognition...');
+  
+  // 识别成功
+  recognition.onresult = (event) => {
+    const transcript = event.results[0][0].transcript;
+    console.log('🎤 [Voice] Recognized:', transcript);
+    input.value = transcript;
+    
+    // 恢复按钮样式
+    resetVoiceButton();
+  };
+  
+  // 识别错误
+  recognition.onerror = (event) => {
+    console.error('🎤 [Voice] Error:', event.error);
+    let errorMsg = '语音识别失败';
+    
+    if (event.error === 'no-speech') {
+      errorMsg = '未检测到语音，请重试';
+    } else if (event.error === 'audio-capture') {
+      errorMsg = '无法访问麦克风，请检查权限';
+    } else if (event.error === 'not-allowed') {
+      errorMsg = '麦克风权限被拒绝，请在浏览器设置中允许';
+    }
+    
+    alert(`⚠️ ${errorMsg}\n\n错误详情: ${event.error}`);
+    resetVoiceButton();
+  };
+  
+  // 识别结束
+  recognition.onend = () => {
+    console.log('🎤 [Voice] Recognition ended');
+    resetVoiceButton();
+  };
+  
+  // 辅助函数：重置语音按钮
+  function resetVoiceButton() {
+    voiceBtn.classList.remove('bg-red-500/50', 'border-red-400', 'text-red-200');
+    voiceBtn.classList.add('bg-purple-600/20', 'border-purple-500/50', 'text-purple-300');
+    voiceBtn.innerHTML = `<span class="group-hover:scale-110 transition-transform">${Icons.mic}</span>`;
+    input.placeholder = '作为行业专家，你可以直接推翻假设（例如：按核心零部件成本明年下降30%重算）...';
+  }
+  
+  // 开始识别
+  try {
+    recognition.start();
+  } catch (error) {
+    console.error('🎤 [Voice] Start error:', error);
+    alert('⚠️ 语音识别启动失败，请重试');
+    resetVoiceButton();
+  }
 }
 
 async function handleExpertOverride() {
@@ -835,12 +935,18 @@ function formatPyramidStructure(text, team) {
     console.warn('⚠️ [Pyramid] 专家响应标记可能被误删！');
   }
   
-  // 辅助函数：检测并高亮专家响应
-  function highlightExpertResponse(line) {
+  // 🎯 强制渲染函数：硬编码保护【专家响应】紫色高亮
+  // 这是极其重要的业务逻辑，绝不能被普通文本渲染覆盖！
+  function renderTextWithHighlights(line) {
+    // 检测【专家响应】标记（支持中英文冒号）
     if (line.trim().startsWith('【专家响应】:') || line.trim().startsWith('【专家响应】：')) {
-      return `<span class="text-purple-400 font-semibold">${line}</span>`;
+      // 强制紫色高亮 + 背景 + 圆角
+      return `<span class="text-purple-400 font-bold bg-purple-900/20 px-1 rounded">${line}</span>`;
     }
-    return line;
+    
+    // 数字高亮（McKinsey Green）
+    const withNumbers = line.replace(/(\d+(?:\.\d+)?%?|\d+万|\d+亿)/g, '<span class="text-[#00A6A6] font-semibold">$1</span>');
+    return withNumbers;
   }
   
   // 匹配【核心总论点】和【分论点】
@@ -851,7 +957,7 @@ function formatPyramidStructure(text, team) {
   
   // 核心总论点 - 使用 white 和 McKinsey Green 强调
   if (coreMatch && coreMatch[1]) {
-    const coreLine = highlightExpertResponse(coreMatch[1].trim());
+    const coreLine = renderTextWithHighlights(coreMatch[1].trim());
     html += `<div class="text-white font-bold text-lg leading-snug mb-4 p-3 bg-gradient-to-r from-slate-800/50 to-transparent rounded-lg border-l-4 border-[#00A6A6]">${coreLine}</div>`;
   }
   
@@ -862,15 +968,13 @@ function formatPyramidStructure(text, team) {
       const lines = cleanPoint.split('\n').filter(l => l.trim());
       
       if (lines.length > 0) {
-        const titleLine = highlightExpertResponse(lines[0]);
+        const titleLine = renderTextWithHighlights(lines[0]);
         html += `
           <div class="border-l-2 border-${color}-700/50 pl-4 py-2">
             <div class="text-${color}-400 font-medium text-sm mb-2">${titleLine}</div>
             ${lines.slice(1).map(line => {
-              const highlighted = highlightExpertResponse(line);
-              // 检测数字并高亮
-              const withNumbers = highlighted.replace(/(\d+(?:\.\d+)?%?|\d+万|\d+亿)/g, '<span class="text-[#00A6A6] font-semibold">$1</span>');
-              return `<p class="text-slate-300 text-xs leading-relaxed mb-1">${withNumbers}</p>`;
+              const highlighted = renderTextWithHighlights(line);
+              return `<p class="text-slate-300 text-xs leading-relaxed mb-1">${highlighted}</p>`;
             }).join('')}
           </div>
         `;
@@ -880,9 +984,8 @@ function formatPyramidStructure(text, team) {
     // 如果没有匹配到结构化格式，使用普通渲染（也支持专家响应高亮和数字高亮）
     const lines = text.split('\n');
     html += lines.map(line => {
-      const highlighted = highlightExpertResponse(line);
-      const withNumbers = highlighted.replace(/(\d+(?:\.\d+)?%?|\d+万|\d+亿)/g, '<span class="text-[#00A6A6] font-semibold">$1</span>');
-      return `<p class="text-slate-300 text-sm leading-relaxed">${withNumbers}</p>`;
+      const highlighted = renderTextWithHighlights(line);
+      return `<p class="text-slate-300 text-sm leading-relaxed">${highlighted}</p>`;
     }).join('');
   }
   
@@ -1056,86 +1159,190 @@ function renderCharts() {
   };
   
   const { RadarChart, Radar, PolarGrid, PolarAngleAxis, PolarRadiusAxis, ResponsiveContainer, 
-          BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Cell } = window.Recharts;
+          BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, Cell, LabelList } = window.Recharts;
   
-  // 🎯 雷达图（强制渲染）
+  // 🎯 雷达图（麦肯锡极简风格）
   try {
     const radarContainer = document.getElementById('radarChartContainer');
     if (radarContainer) {
       const radarElement = React.createElement(ResponsiveContainer, { width: '100%', height: 300 },
         React.createElement(RadarChart, { data: radarData },
-          React.createElement(PolarGrid, { stroke: '#1e293b', strokeOpacity: 0.5 }),
-          React.createElement(PolarAngleAxis, { dataKey: 'subject', tick: { fill: '#94a3b8', fontSize: 11 } }),
-          React.createElement(PolarRadiusAxis, { angle: 90, domain: [0, 100], tick: { fill: '#94a3b8', fontSize: 10 } }),
-          React.createElement(Radar, { name: '目标公司', dataKey: 'A', stroke: colors.primary, fill: colors.primary, fillOpacity: 0.5 }),
-          React.createElement(Radar, { name: '行业均值', dataKey: 'B', stroke: colors.light, fill: colors.light, fillOpacity: 0.3 }),
+          // 极简网格：完全透明
+          React.createElement(PolarGrid, { stroke: 'transparent' }),
+          // 维度标签：McKinsey Gray
+          React.createElement(PolarAngleAxis, { 
+            dataKey: 'subject', 
+            tick: { fill: '#94a3b8', fontSize: 12, fontWeight: 500 },
+            axisLine: false
+          }),
+          // 隐藏数值刻度
+          React.createElement(PolarRadiusAxis, { 
+            angle: 90, 
+            domain: [0, 100], 
+            tick: false,
+            axisLine: false
+          }),
+          // 目标公司数据：McKinsey Green
+          React.createElement(Radar, { 
+            name: '目标公司', 
+            dataKey: 'A', 
+            stroke: colors.primary, 
+            fill: colors.primary, 
+            fillOpacity: 0.4,
+            strokeWidth: 2
+          }),
+          // 行业均值数据：高级灰
+          React.createElement(Radar, { 
+            name: '行业均值', 
+            dataKey: 'B', 
+            stroke: '#94A3B8', 
+            fill: '#94A3B8', 
+            fillOpacity: 0.2,
+            strokeWidth: 2
+          }),
+          // Tooltip 深色主题
           React.createElement(Tooltip, { 
             contentStyle: { 
               backgroundColor: '#0f172a', 
-              border: '1px solid #334155', 
+              border: 'none',
               borderRadius: '8px',
-              color: '#e2e8f0'
+              color: '#e2e8f0',
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.3)'
             } 
           }),
-          React.createElement(Legend, { wrapperStyle: { fontSize: '11px', color: '#94a3b8' } })
+          // Legend 极简
+          React.createElement(Legend, { 
+            wrapperStyle: { fontSize: '11px', color: '#94a3b8' },
+            iconType: 'circle'
+          })
         )
       );
       ReactDOM.render(radarElement, radarContainer);
-      console.log('✅ [Charts] Radar chart rendered');
+      console.log('✅ [Charts] Radar chart rendered (McKinsey Style)');
     }
   } catch (error) {
     console.error('❌ [Charts] Radar chart render failed:', error);
   }
   
-  // 🎯 漏斗图（强制渲染）
+  // 🎯 漏斗图（麦肯锡极简风格）
   try {
     const funnelContainer = document.getElementById('funnelChartContainer');
     if (funnelContainer) {
       const funnelElement = React.createElement(ResponsiveContainer, { width: '100%', height: 300 },
-        React.createElement(BarChart, { data: funnelData, layout: 'vertical', margin: { left: 60, right: 20, top: 10, bottom: 10 } },
-          React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: '#1e293b', strokeOpacity: 0.5 }),
-          React.createElement(XAxis, { type: 'number', tick: { fill: '#94a3b8', fontSize: 11 } }),
-          React.createElement(YAxis, { type: 'category', dataKey: 'name', tick: { fill: '#94a3b8', fontSize: 11 } }),
+        React.createElement(BarChart, { 
+          data: funnelData, 
+          layout: 'vertical', 
+          margin: { left: 80, right: 30, top: 10, bottom: 10 } 
+        },
+          // 移除网格
+          // React.createElement(CartesianGrid) - 完全移除
+          
+          // X轴：隐藏线条和刻度
+          React.createElement(XAxis, { 
+            type: 'number',
+            tick: { fill: '#94a3b8', fontSize: 11 },
+            axisLine: false,
+            tickLine: false
+          }),
+          // Y轴：隐藏线条和刻度
+          React.createElement(YAxis, { 
+            type: 'category', 
+            dataKey: 'name', 
+            tick: { fill: '#94a3b8', fontSize: 12, fontWeight: 500 },
+            axisLine: false,
+            tickLine: false,
+            width: 75
+          }),
+          // Tooltip 深色主题
           React.createElement(Tooltip, { 
             contentStyle: { 
               backgroundColor: '#0f172a', 
-              border: '1px solid #334155', 
+              border: 'none',
               borderRadius: '8px',
-              color: '#e2e8f0'
+              color: '#e2e8f0',
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.3)'
             } 
           }),
-          React.createElement(Bar, { dataKey: 'value', fill: colors.primary, radius: [0, 8, 8, 0] })
+          // 柱子：McKinsey Green + 数值标签
+          React.createElement(Bar, { 
+            dataKey: 'value', 
+            fill: colors.primary, 
+            radius: [0, 8, 8, 0] 
+          },
+            // 在柱子右侧显示数值
+            React.createElement(LabelList, { 
+              dataKey: 'value', 
+              position: 'right', 
+              fill: '#94A3B8',
+              fontSize: 11,
+              fontWeight: 500
+            })
+          )
         )
       );
       ReactDOM.render(funnelElement, funnelContainer);
-      console.log('✅ [Charts] Funnel chart rendered');
+      console.log('✅ [Charts] Funnel chart rendered (McKinsey Style)');
     }
   } catch (error) {
     console.error('❌ [Charts] Funnel chart render failed:', error);
   }
   
-  // 🎯 柱状图（强制渲染）
+  // 🎯 柱状图（麦肯锡极简风格）
   try {
     const barContainer = document.getElementById('barChartContainer');
     if (barContainer) {
       const barElement = React.createElement(ResponsiveContainer, { width: '100%', height: 300 },
-        React.createElement(BarChart, { data: barData, margin: { left: 10, right: 10, top: 10, bottom: 30 } },
-          React.createElement(CartesianGrid, { strokeDasharray: '3 3', stroke: '#1e293b', strokeOpacity: 0.5 }),
-          React.createElement(XAxis, { dataKey: 'name', tick: { fill: '#94a3b8', fontSize: 11 }, angle: -15, textAnchor: 'end' }),
-          React.createElement(YAxis, { tick: { fill: '#94a3b8', fontSize: 11 } }),
+        React.createElement(BarChart, { 
+          data: barData, 
+          margin: { left: 10, right: 10, top: 30, bottom: 40 } 
+        },
+          // 移除网格
+          // React.createElement(CartesianGrid) - 完全移除
+          
+          // X轴：隐藏线条和刻度
+          React.createElement(XAxis, { 
+            dataKey: 'name', 
+            tick: { fill: '#94a3b8', fontSize: 11, fontWeight: 500 }, 
+            angle: -15, 
+            textAnchor: 'end',
+            axisLine: false,
+            tickLine: false
+          }),
+          // Y轴：隐藏线条和刻度
+          React.createElement(YAxis, { 
+            tick: { fill: '#94a3b8', fontSize: 11 },
+            axisLine: false,
+            tickLine: false
+          }),
+          // Tooltip 深色主题
           React.createElement(Tooltip, { 
             contentStyle: { 
               backgroundColor: '#0f172a', 
-              border: '1px solid #334155', 
+              border: 'none',
               borderRadius: '8px',
-              color: '#e2e8f0'
+              color: '#e2e8f0',
+              boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.3)'
             } 
           }),
-          React.createElement(Bar, { dataKey: 'value', fill: colors.secondary, radius: [8, 8, 0, 0] })
+          // 柱子：深青色 + 数值标签
+          React.createElement(Bar, { 
+            dataKey: 'value', 
+            fill: colors.secondary, 
+            radius: [8, 8, 0, 0] 
+          },
+            // 在柱子顶部显示数值
+            React.createElement(LabelList, { 
+              dataKey: 'value', 
+              position: 'top', 
+              fill: '#94A3B8',
+              fontSize: 11,
+              fontWeight: 500
+            })
+          )
         )
       );
       ReactDOM.render(barElement, barContainer);
-      console.log('✅ [Charts] Bar chart rendered');
+      console.log('✅ [Charts] Bar chart rendered (McKinsey Style)');
     }
   } catch (error) {
     console.error('❌ [Charts] Bar chart render failed:', error);
