@@ -804,11 +804,12 @@ app.post('/api/generate-image', async (c) => {
     })
 
     // 🔥 强制硬编码请求体（严格按照火山引擎 API 文档）
+    // ⚠️ 火山引擎要求至少 3,686,400 像素，使用 2048x2048 (4,194,304 像素)
     const requestBody = {
       model: ENDPOINT,
       prompt: prompt,
       n: 1,
-      size: '1024x1024',
+      size: '2048x2048',
       response_format: 'url'
     }
 
