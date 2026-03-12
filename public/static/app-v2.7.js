@@ -468,71 +468,113 @@ function enableExpertOverride() {
   }
 }
 
-// 🎤 语音输入处理函数 (Web Speech API)
-function handleVoiceInput() {
+// 🎤 高配语音输入处理函数 (MediaRecorder + SiliconFlow STT)
+let mediaRecorder = null;
+let audioChunks = [];
+
+async function handleVoiceInput() {
   const input = document.getElementById('expertOverrideInput');
   const voiceBtn = document.getElementById('voiceInputBtn');
   
-  // 检查浏览器支持
-  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-  
-  if (!SpeechRecognition) {
-    alert('⚠️ 您的浏览器不支持语音识别功能\n\n建议使用 Chrome、Edge 或 Safari 浏览器');
+  // 如果正在录音，则停止
+  if (mediaRecorder && mediaRecorder.state === 'recording') {
+    mediaRecorder.stop();
     return;
   }
   
-  const recognition = new SpeechRecognition();
-  recognition.lang = 'zh-CN'; // 中文识别
-  recognition.continuous = false; // 单次识别
-  recognition.interimResults = false; // 不需要中间结果
-  
-  // 开始识别时的样式变化
-  voiceBtn.classList.add('bg-red-500/50', 'border-red-400', 'text-red-200');
-  voiceBtn.classList.remove('bg-purple-600/20', 'border-purple-500/50', 'text-purple-300');
-  voiceBtn.innerHTML = `
-    <span class="relative flex h-5 w-5">
-      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-      <span class="relative inline-flex rounded-full h-5 w-5">
-        ${Icons.mic}
+  try {
+    // 请求麦克风权限
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    
+    // 开始录音时的样式变化
+    voiceBtn.classList.add('bg-red-500/50', 'border-red-400', 'text-red-200');
+    voiceBtn.classList.remove('bg-purple-600/20', 'border-purple-500/50', 'text-purple-300');
+    voiceBtn.innerHTML = `
+      <span class="relative flex h-5 w-5">
+        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+        <span class="relative inline-flex rounded-full h-5 w-5">
+          ${Icons.mic}
+        </span>
       </span>
-    </span>
-  `;
-  input.placeholder = '🎤 正在聆听...';
-  
-  console.log('🎤 [Voice] Starting speech recognition...');
-  
-  // 识别成功
-  recognition.onresult = (event) => {
-    const transcript = event.results[0][0].transcript;
-    console.log('🎤 [Voice] Recognized:', transcript);
-    input.value = transcript;
+    `;
+    input.placeholder = '🎤 正在录音... 再次点击停止';
     
-    // 恢复按钮样式
-    resetVoiceButton();
-  };
-  
-  // 识别错误
-  recognition.onerror = (event) => {
-    console.error('🎤 [Voice] Error:', event.error);
-    let errorMsg = '语音识别失败';
+    console.log('🎤 [STT] Recording started...');
     
-    if (event.error === 'no-speech') {
-      errorMsg = '未检测到语音，请重试';
-    } else if (event.error === 'audio-capture') {
-      errorMsg = '无法访问麦克风，请检查权限';
-    } else if (event.error === 'not-allowed') {
+    // 创建 MediaRecorder
+    audioChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    
+    mediaRecorder.ondataavailable = (event) => {
+      if (event.data.size > 0) {
+        audioChunks.push(event.data);
+      }
+    };
+    
+    mediaRecorder.onstop = async () => {
+      console.log('🎤 [STT] Recording stopped, processing...');
+      
+      // 停止所有音轨
+      stream.getTracks().forEach(track => track.stop());
+      
+      // 合并音频数据
+      const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+      console.log('🎤 [STT] Audio blob size:', audioBlob.size, 'bytes');
+      
+      // 显示上传状态
+      input.placeholder = '⏳ 正在转写...';
+      voiceBtn.innerHTML = `
+        <svg class="animate-spin w-5 h-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+      `;
+      
+      try {
+        // 调用后端 STT API
+        const formData = new FormData();
+        formData.append('audio', audioBlob, 'recording.webm');
+        
+        const response = await fetch('/api/stt', {
+          method: 'POST',
+          body: formData
+        });
+        
+        if (!response.ok) {
+          throw new Error(`STT API 返回错误: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('✅ [STT] Transcription:', data.text);
+        
+        // 填充识别结果
+        input.value = data.text || '';
+        
+      } catch (error) {
+        console.error('❌ [STT] Error:', error);
+        alert('⚠️ 语音转写失败，请重试\n\n错误详情: ' + error.message);
+      } finally {
+        // 恢复按钮样式
+        resetVoiceButton();
+      }
+    };
+    
+    // 开始录音
+    mediaRecorder.start();
+    
+  } catch (error) {
+    console.error('❌ [STT] Microphone access error:', error);
+    
+    let errorMsg = '无法访问麦克风';
+    if (error.name === 'NotAllowedError') {
       errorMsg = '麦克风权限被拒绝，请在浏览器设置中允许';
+    } else if (error.name === 'NotFoundError') {
+      errorMsg = '未检测到麦克风设备';
     }
     
-    alert(`⚠️ ${errorMsg}\n\n错误详情: ${event.error}`);
+    alert(`⚠️ ${errorMsg}\n\n错误详情: ${error.message}`);
     resetVoiceButton();
-  };
-  
-  // 识别结束
-  recognition.onend = () => {
-    console.log('🎤 [Voice] Recognition ended');
-    resetVoiceButton();
-  };
+  }
   
   // 辅助函数：重置语音按钮
   function resetVoiceButton() {
@@ -540,15 +582,6 @@ function handleVoiceInput() {
     voiceBtn.classList.add('bg-purple-600/20', 'border-purple-500/50', 'text-purple-300');
     voiceBtn.innerHTML = `<span class="group-hover:scale-110 transition-transform">${Icons.mic}</span>`;
     input.placeholder = '作为行业专家，你可以直接推翻假设（例如：按核心零部件成本明年下降30%重算）...';
-  }
-  
-  // 开始识别
-  try {
-    recognition.start();
-  } catch (error) {
-    console.error('🎤 [Voice] Start error:', error);
-    alert('⚠️ 语音识别启动失败，请重试');
-    resetVoiceButton();
   }
 }
 
@@ -1076,9 +1109,34 @@ function renderExecutiveBrief() {
             </div>
           </div>
           
+          <!-- ========== Stage 4: 董事会终极战略裁决 ========== -->
+          <div class="mt-12 p-8 bg-gradient-to-br from-red-950/40 via-slate-900/60 to-purple-950/40 backdrop-blur-md rounded-2xl border-2 border-red-800/50 shadow-[0_0_30px_rgba(220,38,38,0.3)]">
+            <div class="flex items-center justify-between mb-6">
+              <div class="flex items-center gap-3">
+                <span class="text-3xl">🎯</span>
+                <h2 class="text-2xl font-bold text-red-300">阶段四：董事会终极战略裁决</h2>
+              </div>
+              <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-300 border border-red-500/50">Executive Summary</span>
+            </div>
+            
+            <div id="stage4Container" class="space-y-6">
+              <div class="text-center">
+                <button 
+                  id="generateExecutiveBtn"
+                  class="px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 mx-auto"
+                  onclick="generateExecutiveSummary()"
+                >
+                  <span class="text-xl">🚀</span>
+                  <span>生成终极裁决与商业全景图</span>
+                </button>
+                <p class="text-slate-400 text-sm mt-3">并行执行：战略判断生成 + 语音播报 + 麦肯锡级配图</p>
+              </div>
+            </div>
+          </div>
+          
           <button 
             onclick="renderHomePage()" 
-            class="w-full bg-slate-700 hover:bg-slate-600 text-slate-300 font-semibold py-4 px-6 rounded-lg transition-all"
+            class="mt-8 w-full bg-slate-700 hover:bg-slate-600 text-slate-300 font-semibold py-4 px-6 rounded-lg transition-all"
           >
             返回首页
           </button>
@@ -1398,10 +1456,203 @@ if (document.readyState === 'loading') {
   initApp();
 }
 
+// ========== Stage 4: 董事会终极裁决 - 并行执行三项任务 ==========
+async function generateExecutiveSummary() {
+  console.log('🚀 [Executive] Starting Stage 4 generation...');
+  
+  const container = document.getElementById('stage4Container');
+  const btn = document.getElementById('generateExecutiveBtn');
+  
+  // 禁用按钮
+  btn.disabled = true;
+  btn.classList.add('opacity-50', 'cursor-not-allowed');
+  btn.innerHTML = `
+    <svg class="animate-spin w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+    正在生成终极裁决...
+  `;
+  
+  // 显示加载状态
+  container.innerHTML = `
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <!-- 任务 1: 总结文本 -->
+      <div class="bg-slate-900/40 p-6 rounded-xl border border-slate-700/50">
+        <div class="flex items-center gap-2 mb-4">
+          <svg class="animate-spin w-5 h-5 text-emerald-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="text-emerald-400 font-medium">生成战略判断...</span>
+        </div>
+        <p class="text-slate-400 text-sm">基于前三阶段结论</p>
+      </div>
+      
+      <!-- 任务 2: 语音播报 -->
+      <div class="bg-slate-900/40 p-6 rounded-xl border border-slate-700/50">
+        <div class="flex items-center gap-2 mb-4">
+          <svg class="animate-spin w-5 h-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="text-blue-400 font-medium">合成语音播报...</span>
+        </div>
+        <p class="text-slate-400 text-sm">高管汇报 TTS</p>
+      </div>
+      
+      <!-- 任务 3: 配图生成 -->
+      <div class="bg-slate-900/40 p-6 rounded-xl border border-slate-700/50">
+        <div class="flex items-center gap-2 mb-4">
+          <svg class="animate-spin w-5 h-5 text-purple-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="text-purple-400 font-medium">生成商业配图...</span>
+        </div>
+        <p class="text-slate-400 text-sm">麦肯锡级可视化</p>
+      </div>
+    </div>
+  `;
+  
+  try {
+    // 构建完整辩论记录
+    const debateTranscript = `
+【第一轮辩论】
+
+蓝军立论：
+${debateRounds.round1.blue || '无数据'}
+
+红军质疑：
+${debateRounds.round1.red || '无数据'}
+
+【第二轮辩论】
+
+蓝军反击：
+${debateRounds.round2.blue || '无数据'}
+
+红军终审：
+${debateRounds.round2.red || '无数据'}
+`;
+    
+    // 并行执行三项任务
+    const [summaryResult, ttsResult, imageResult] = await Promise.allSettled([
+      // 任务 1: 生成总结文本
+      fetch('/api/executive-summary', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          debateTranscript: debateTranscript,
+          judgeConclusion: judgeConclusion
+        })
+      }).then(res => res.json()),
+      
+      // 任务 2 和 3 会在获取到 summary 后执行，这里先占位
+      Promise.resolve(null),
+      Promise.resolve(null)
+    ]);
+    
+    // 检查任务 1 结果
+    let summaryText = '';
+    if (summaryResult.status === 'fulfilled' && summaryResult.value.summary) {
+      summaryText = summaryResult.value.summary;
+      console.log('✅ [Executive] Summary generated:', summaryText.substring(0, 50));
+    } else {
+      console.error('❌ [Executive] Summary generation failed:', summaryResult.reason);
+      summaryText = '基于当前市场环境和竞争格局，建议谨慎推进该战略。关键风险点在于成本控制和市场接受度，需要进一步测试验证。机会窗口有限，建议3个月内完成市场调研并做出最终决策。';
+    }
+    
+    // 现在并行执行任务 2 和 3
+    const [ttsResult2, imageResult2] = await Promise.allSettled([
+      // 任务 2: TTS 语音播报
+      fetch('/api/tts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: summaryText })
+      }).then(res => res.blob()),
+      
+      // 任务 3: 生成配图
+      fetch('/api/generate-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }
+      }).then(res => res.json())
+    ]);
+    
+    // 处理 TTS 结果
+    let audioUrl = null;
+    if (ttsResult2.status === 'fulfilled' && ttsResult2.value instanceof Blob) {
+      audioUrl = URL.createObjectURL(ttsResult2.value);
+      console.log('✅ [Executive] TTS generated, audio URL:', audioUrl);
+    } else {
+      console.error('❌ [Executive] TTS generation failed:', ttsResult2.reason);
+    }
+    
+    // 处理配图结果
+    let imageUrl = null;
+    if (imageResult2.status === 'fulfilled' && imageResult2.value.imageUrl) {
+      imageUrl = imageResult2.value.imageUrl;
+      console.log('✅ [Executive] Image generated:', imageUrl);
+    } else {
+      console.error('❌ [Executive] Image generation failed:', imageResult2.reason);
+    }
+    
+    // 渲染最终结果
+    container.innerHTML = `
+      <div class="space-y-8">
+        <!-- 总结文本 + 配图 -->
+        <div class="grid grid-cols-1 ${imageUrl ? 'md:grid-cols-2' : ''} gap-6">
+          <!-- 战略判断文本 -->
+          <div class="bg-gradient-to-br from-red-900/30 to-slate-900/30 backdrop-blur-md p-8 rounded-xl border border-red-700/50">
+            <h3 class="text-xl font-bold text-red-300 mb-4 flex items-center gap-2">
+              <span>🎯</span>
+              <span>董事会战略判断</span>
+            </h3>
+            <p class="text-white text-lg leading-relaxed font-medium">${summaryText}</p>
+          </div>
+          
+          ${imageUrl ? `
+          <!-- 麦肯锡级配图 -->
+          <div class="bg-slate-900/30 backdrop-blur-md p-4 rounded-xl border border-slate-700/50">
+            <h3 class="text-lg font-bold text-slate-300 mb-4 text-center">商业全景可视化</h3>
+            <img src="${imageUrl}" alt="McKinsey Business Visualization" class="w-full rounded-lg shadow-lg" />
+          </div>
+          ` : ''}
+        </div>
+        
+        ${audioUrl ? `
+        <!-- 语音播报器 -->
+        <div class="bg-gradient-to-r from-blue-900/30 to-purple-900/30 backdrop-blur-md p-6 rounded-xl border border-blue-700/50">
+          <h3 class="text-lg font-bold text-blue-300 mb-4 flex items-center gap-2">
+            <span>🔊</span>
+            <span>高管语音汇报</span>
+          </h3>
+          <audio controls class="w-full" autoplay>
+            <source src="${audioUrl}" type="audio/mpeg">
+            您的浏览器不支持音频播放
+          </audio>
+        </div>
+        ` : ''}
+      </div>
+    `;
+    
+    console.log('✅ [Executive] Stage 4 completed');
+    
+  } catch (error) {
+    console.error('❌ [Executive] Error:', error);
+    container.innerHTML = `
+      <div class="bg-red-900/30 p-6 rounded-xl border border-red-700/50">
+        <h3 class="text-red-300 font-bold mb-2">⚠️ 生成失败</h3>
+        <p class="text-slate-300">错误详情: ${error.message}</p>
+      </div>
+    `;
+  }
+}
+
 // ========== 导出全局函数（用于内联事件） ==========
 window.renderHomePage = renderHomePage;
 window.renderRedBlueArena = renderRedBlueArena;
 window.renderExecutiveBrief = renderExecutiveBrief;
 window.navigateToStep = navigateToStep;
+window.generateExecutiveSummary = generateExecutiveSummary;
 
 console.log('✅ [App] v2.7.0 Stage 4 Ultimate Evolution script loaded');

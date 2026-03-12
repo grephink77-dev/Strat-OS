@@ -580,4 +580,235 @@ ${debateTranscript}
   }
 })
 
+// ========== 高配语音转写 API (STT - SiliconFlow) ==========
+app.post('/api/stt', async (c) => {
+  try {
+    const formData = await c.req.formData()
+    const audioFile = formData.get('audio')
+    
+    if (!audioFile || !(audioFile instanceof File)) {
+      return c.json({ error: '缺少音频文件' }, 400)
+    }
+
+    const apiKey = c.env.SILICONFLOW_API_KEY
+    
+    if (!apiKey) {
+      return c.json({ error: '未配置 SILICONFLOW_API_KEY' }, 500)
+    }
+
+    console.log('🎤 [STT] Processing audio file:', audioFile.name, audioFile.size, 'bytes')
+
+    // 调用 SiliconFlow STT API (OpenAI Compatible)
+    const sttFormData = new FormData()
+    sttFormData.append('file', audioFile)
+    sttFormData.append('model', 'FunAudioLLM/SenseVoiceSmall')
+    sttFormData.append('language', 'zh')
+
+    const response = await fetch('https://api.siliconflow.cn/v1/audio/transcriptions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`
+      },
+      body: sttFormData
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+      console.error('❌ [STT] SiliconFlow API Error:', response.status, errorText)
+      throw new Error(`STT API 请求失败: ${response.status}`)
+    }
+
+    const data = await response.json()
+    console.log('✅ [STT] Transcription success:', data.text?.substring(0, 100))
+
+    return c.json({ text: data.text || '' })
+
+  } catch (error: any) {
+    console.error('❌ [STT] Error:', error)
+    return c.json({ 
+      error: '语音转写失败', 
+      message: error.message 
+    }, 500)
+  }
+})
+
+// ========== Stage 4: 董事会终极裁决 - 生成总结文本 ==========
+app.post('/api/executive-summary', async (c) => {
+  try {
+    const { debateTranscript, judgeConclusion } = await c.req.json()
+    
+    const apiKey = c.env.SILICONFLOW_API_KEY
+    
+    if (!apiKey) {
+      return c.json({ error: '未配置 SILICONFLOW_API_KEY' }, 500)
+    }
+
+    console.log('📋 [Executive] Generating final summary...')
+
+    const systemPrompt = `你是一位资深的董事会战略顾问。基于前三阶段的分析，请用约 100 字输出一段高管级战略终极判断。
+
+要求：
+1. 语气专业、果断、有压迫感
+2. 必须包含明确的行动建议（进入/观望/放弃）
+3. 必须提及关键风险点和机会窗口
+4. 语言精炼，每句话都有信息增量`
+
+    const userPrompt = `【完整辩论记录】
+${debateTranscript}
+
+【裁判结论】
+- 钱流分析：${judgeConclusion.executive_summary.money_flow}
+- 痛点分析：${judgeConclusion.executive_summary.pain_points}
+- 杠杆分析：${judgeConclusion.executive_summary.leverage}
+
+请基于以上分析，给出董事会级别的终极战略判断（约 100 字）：`
+
+    const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'deepseek-ai/DeepSeek-V3',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: userPrompt }
+        ],
+        temperature: 0.3,
+        max_tokens: 500
+      })
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+      console.error('❌ [Executive] API Error:', response.status, errorText)
+      throw new Error(`Executive Summary API 请求失败: ${response.status}`)
+    }
+
+    const data = await response.json()
+    const summaryText = data.choices[0].message.content.trim()
+    
+    console.log('✅ [Executive] Summary generated:', summaryText.substring(0, 50))
+
+    return c.json({ summary: summaryText })
+
+  } catch (error: any) {
+    console.error('❌ [Executive] Error:', error)
+    return c.json({ 
+      error: '生成高管总结失败', 
+      message: error.message 
+    }, 500)
+  }
+})
+
+// ========== Stage 4: TTS 语音播报 (SiliconFlow) ==========
+app.post('/api/tts', async (c) => {
+  try {
+    const { text } = await c.req.json()
+    
+    if (!text) {
+      return c.json({ error: '缺少文本内容' }, 400)
+    }
+
+    const apiKey = c.env.SILICONFLOW_API_KEY
+    
+    if (!apiKey) {
+      return c.json({ error: '未配置 SILICONFLOW_API_KEY' }, 500)
+    }
+
+    console.log('🔊 [TTS] Generating speech for text length:', text.length)
+
+    const response = await fetch('https://api.siliconflow.cn/v1/audio/speech', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${apiKey}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: 'fishaudio/fish-speech-1.5',
+        input: text,
+        voice: 'male-qn-qingse',
+        response_format: 'mp3',
+        speed: 1.0
+      })
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+      console.error('❌ [TTS] API Error:', response.status, errorText)
+      throw new Error(`TTS API 请求失败: ${response.status}`)
+    }
+
+    const audioBuffer = await response.arrayBuffer()
+    console.log('✅ [TTS] Audio generated:', audioBuffer.byteLength, 'bytes')
+
+    return new Response(audioBuffer, {
+      headers: {
+        'Content-Type': 'audio/mpeg',
+        'Content-Length': audioBuffer.byteLength.toString()
+      }
+    })
+
+  } catch (error: any) {
+    console.error('❌ [TTS] Error:', error)
+    return c.json({ 
+      error: '语音合成失败', 
+      message: error.message 
+    }, 500)
+  }
+})
+
+// ========== Stage 4: 生成麦肯锡级商业配图 (Volcengine 豆包) ==========
+app.post('/api/generate-image', async (c) => {
+  try {
+    console.log('🎨 [Image] Generating McKinsey-style business visualization...')
+
+    const API_KEY = '8b57d8db-02fd-420f-885d-664c17a7d0f3'
+    const ENDPOINT = 'ep-20260312204418-wgfqk'
+    
+    const prompt = 'Minimalist futuristic business strategy concept, abstract data visualization, glowing cyan and dark blue lines, McKinsey style, ultra-high resolution, 8k.'
+
+    const response = await fetch('https://ark.cn-beijing.volces.com/api/v3/images/generations', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: ENDPOINT,
+        prompt: prompt,
+        n: 1,
+        size: '1024x1024',
+        quality: 'standard',
+        response_format: 'url'
+      })
+    })
+
+    if (!response.ok) {
+      const errorText = await response.text()
+      console.error('❌ [Image] Volcengine API Error:', response.status, errorText)
+      throw new Error(`Image Generation API 请求失败: ${response.status}`)
+    }
+
+    const data = await response.json()
+    const imageUrl = data.data[0]?.url
+    
+    if (!imageUrl) {
+      throw new Error('未返回图片 URL')
+    }
+
+    console.log('✅ [Image] Image generated:', imageUrl)
+
+    return c.json({ imageUrl })
+
+  } catch (error: any) {
+    console.error('❌ [Image] Error:', error)
+    return c.json({ 
+      error: '图片生成失败', 
+      message: error.message 
+    }, 500)
+  }
+})
+
 export default app
