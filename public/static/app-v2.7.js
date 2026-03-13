@@ -44,7 +44,9 @@ const Icons = {
   zap: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
   userCheck: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>`,
   mic: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>`,
-  crown: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l3 7 7-3-7 13H9L2 6l7 3 3-7z"/></svg>`
+  crown: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2l3 7 7-3-7 13H9L2 6l7 3 3-7z"/></svg>`,
+  volume2: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>`,
+  image: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`
 };
 
 // ========== 步骤 0: 首页 ==========
@@ -409,7 +411,7 @@ function renderRedBlueArena() {
                 disabled
               >
                 ${Icons.zap}
-                <span>⚡ 注入专家认知并重新推演</span>
+                <span>注入专家认知并重新推演</span>
               </button>
             </div>
           </div>
@@ -620,7 +622,7 @@ async function handleExpertOverride() {
       <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
       <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
     </svg>
-    ⚡ 重新推演中...
+    重新推演中...
   `;
   btn.classList.add('opacity-60', 'cursor-not-allowed');
   
@@ -1679,18 +1681,18 @@ ${debateRounds.round2.red || '无数据'}
       <div class="max-w-5xl mx-auto space-y-8">
         <!-- 第一层：董事会战略判断文本 -->
         <div class="bg-gradient-to-br from-red-900/30 to-slate-900/30 backdrop-blur-md p-10 rounded-xl border border-red-700/50">
-          <h3 class="text-2xl font-bold text-red-300 mb-6 flex items-center justify-center gap-3">
-            <span>🎯</span>
+          <h3 class="text-lg font-bold text-red-300 mb-6 flex items-center gap-3">
+            ${Icons.target}
             <span>董事会战略判断</span>
           </h3>
-          <p class="text-white text-xl leading-relaxed font-medium text-center">${summaryText}</p>
+          <p class="text-white text-base leading-relaxed font-normal text-left whitespace-pre-wrap">${summaryText}</p>
         </div>
         
         ${audioUrl ? `
         <!-- 第二层：高管语音汇报 -->
         <div class="bg-gradient-to-r from-blue-900/30 to-purple-900/30 backdrop-blur-md p-8 rounded-xl border border-blue-700/50">
-          <h3 class="text-xl font-bold text-blue-300 mb-6 flex items-center justify-center gap-3">
-            <span>🔊</span>
+          <h3 class="text-lg font-bold text-blue-300 mb-6 flex items-center gap-3">
+            ${Icons.volume2}
             <span>高管语音汇报</span>
           </h3>
           <audio 
@@ -1707,7 +1709,7 @@ ${debateRounds.round2.red || '无数据'}
         <!-- TTS 生成失败警示框 -->
         <div class="bg-red-900/40 backdrop-blur-md p-6 rounded-xl border-2 border-red-600/70">
           <h3 class="text-red-300 font-bold mb-3 flex items-center gap-2">
-            <span>🚨</span>
+            ${Icons.alertTriangle}
             <span>语音生成失败</span>
           </h3>
           <div class="bg-red-950/50 p-4 rounded-lg border border-red-800/50">
@@ -1720,15 +1722,18 @@ ${debateRounds.round2.red || '无数据'}
         ${imageUrl ? `
         <!-- 第三层：商业全景大图 -->
         <div class="bg-slate-900/30 backdrop-blur-md p-6 rounded-xl border border-slate-700/50">
-          <h3 class="text-xl font-bold text-slate-300 mb-6 text-center">商业全景可视化 (2048x2048)</h3>
+          <h3 class="text-lg font-bold text-slate-300 mb-6 flex items-center gap-3">
+            ${Icons.image}
+            <span>商业全景可视化</span>
+          </h3>
           <div class="relative w-full">
             <!-- 加载骨架 (图片加载前显示) -->
             <div id="imageSkeleton" class="absolute inset-0 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-lg animate-pulse" style="padding-top: 100%;"></div>
             <!-- 实际图片 (全宽展示) -->
             <img 
               src="${imageUrl}" 
-              alt="McKinsey Business Visualization" 
-              class="w-full rounded-lg shadow-2xl relative z-10 opacity-0 transition-opacity duration-500" 
+              alt="商业全景图" 
+              class="w-full h-auto rounded-lg shadow-lg object-contain relative z-10 opacity-0 transition-opacity duration-500" 
               onload="this.classList.add('opacity-100'); document.getElementById('imageSkeleton').style.display='none';"
               onerror="this.style.display='none'; document.getElementById('imageSkeleton').innerHTML='<div class=\\'flex items-center justify-center h-96 text-slate-400\\'>图片加载失败</div>';"
             />
@@ -1738,7 +1743,7 @@ ${debateRounds.round2.red || '无数据'}
         <!-- 图片生成失败警示框 -->
         <div class="bg-red-900/40 backdrop-blur-md p-6 rounded-xl border-2 border-red-600/70">
           <h3 class="text-red-300 font-bold mb-3 flex items-center gap-2">
-            <span>🚨</span>
+            ${Icons.alertTriangle}
             <span>图片生成失败</span>
           </h3>
           <div class="bg-red-950/50 p-4 rounded-lg border border-red-800/50">

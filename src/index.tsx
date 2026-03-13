@@ -711,28 +711,21 @@ app.post('/api/tts', async (c) => {
       return c.json({ error: '缺少文本内容' }, 400)
     }
 
-    const apiKey = c.env.SILICONFLOW_API_KEY
-    
-    if (!apiKey) {
-      console.error('❌ [TTS] Missing SILICONFLOW_API_KEY')
-      return c.json({ 
-        error: '未配置 SILICONFLOW_API_KEY',
-        message: '请在 Cloudflare Pages 设置中配置 SILICONFLOW_API_KEY 环境变量'
-      }, 500)
-    }
+    // 🔥 硬编码真实凭证（不依赖环境变量）
+    const API_KEY = 'sk-brhvspeyctwxnpyfnejaagxijotlmjxduenpnamyvqqxzete'
 
     console.log('🔊 [TTS] Generating speech for text length:', text.length)
-    console.log('🔧 [TTS] Using API:', {
+    console.log('🔧 [TTS] Using hardcoded API:', {
       url: 'https://api.siliconflow.cn/v1/audio/speech',
       model: 'fishaudio/fish-speech-1.5',
       voice: 'male-qn-qingse',
-      apiKeyPrefix: apiKey.substring(0, 20) + '...'
+      apiKeyPrefix: API_KEY.substring(0, 20) + '...'
     })
 
     const response = await fetch('https://api.siliconflow.cn/v1/audio/speech', {
       method: 'POST',
       headers: {
-        'Authorization': `Bearer ${apiKey}`,
+        'Authorization': `Bearer ${API_KEY}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
@@ -765,14 +758,14 @@ app.post('/api/tts', async (c) => {
       }, 500)
     }
 
-    // ✅ 正确返回 ArrayBuffer 二进制流
-    const audioBuffer = await response.arrayBuffer()
-    console.log('✅ [TTS] Audio generated:', audioBuffer.byteLength, 'bytes')
+    // ✅ 强制二进制流返回
+    const arrayBuffer = await response.arrayBuffer()
+    console.log('✅ [TTS] Audio generated:', arrayBuffer.byteLength, 'bytes')
 
-    return new Response(audioBuffer, {
+    return new Response(arrayBuffer, {
       headers: {
         'Content-Type': 'audio/mpeg',
-        'Content-Length': audioBuffer.byteLength.toString()
+        'Content-Length': arrayBuffer.byteLength.toString()
       }
     })
 
