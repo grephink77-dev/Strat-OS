@@ -1142,19 +1142,17 @@ function renderExecutiveBrief() {
           </div>
           
           <!-- 🌉 阶段 3→4 桥梁：引导语与按钮 -->
-          <div class="mt-12 p-6 bg-gradient-to-r from-purple-900/30 to-red-900/30 backdrop-blur-md rounded-xl border-2 border-purple-700/50 text-center">
-            <p class="text-purple-300 text-lg font-medium mb-4">
-              ✅ 红蓝博弈已结束，数据分析完成
-            </p>
-            <p class="text-slate-400 text-sm mb-6">
-              请前往阶段四生成终极战略裁决
-            </p>
+          <div class="mt-12 p-3 bg-gradient-to-r from-purple-900/30 to-red-900/30 backdrop-blur-md rounded-xl border-2 border-purple-700/50 flex items-center justify-between">
+            <div class="flex items-center gap-3 text-purple-300 font-medium">
+              ${Icons.crown}
+              <span>红蓝博弈已结束</span>
+            </div>
             <button 
               onclick="navigateToStep(3)" 
-              class="px-8 py-4 bg-gradient-to-r from-purple-600 to-red-600 hover:from-purple-500 hover:to-red-500 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 mx-auto animate-pulse"
+              class="px-6 py-2 bg-gradient-to-r from-purple-600 to-red-600 hover:from-purple-500 hover:to-red-500 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center gap-2 animate-pulse"
             >
               ${Icons.crown}
-              <span>前往阶段四：终极裁决</span>
+              <span>前往终极裁决</span>
             </button>
           </div>
           
@@ -1360,7 +1358,7 @@ function renderCharts() {
         React.createElement(BarChart, { 
           data: funnelData, 
           layout: 'vertical', 
-          margin: { left: 80, right: 30, top: 10, bottom: 10 } 
+          margin: { left: 10, right: 10, top: 10, bottom: 40 } 
         },
           // 移除网格
           // React.createElement(CartesianGrid) - 完全移除
@@ -1427,12 +1425,13 @@ function renderCharts() {
           // 移除网格
           // React.createElement(CartesianGrid) - 完全移除
           
-          // X轴：隐藏线条和刻度
+          // X轴：隐藏线条和刻度，强制水平显示
           React.createElement(XAxis, { 
             dataKey: 'name', 
             tick: { fill: '#94a3b8', fontSize: 11, fontWeight: 500 }, 
-            angle: -15, 
-            textAnchor: 'end',
+            angle: 0, 
+            textAnchor: 'middle',
+            height: 60,
             axisLine: false,
             tickLine: false
           }),
@@ -1677,6 +1676,19 @@ ${debateRounds.round2.red || '无数据'}
     }
     
     // 渲染最终结果 - 🔥 上下单列结构（高管级排版）
+    // 🔧 简易 Markdown 处理函数
+    function renderMarkdown(text) {
+      return text
+        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')  // 加粗
+        .replace(/\*(.+?)\*/g, '<em>$1</em>')              // 斜体
+        .replace(/^(\d+)\.\s+(.+)$/gm, '<div class="ml-4 my-2">$1. $2</div>')  // 数字列表
+        .replace(/^[-•]\s+(.+)$/gm, '<div class="ml-4 my-2">• $1</div>')       // 无序列表
+        .replace(/\n\n/g, '</p><p class="mt-4">')          // 段落分隔
+        .trim();
+    }
+    
+    const formattedSummary = `<p>${renderMarkdown(summaryText)}</p>`;
+    
     container.innerHTML = `
       <div class="max-w-5xl mx-auto space-y-8">
         <!-- 第一层：董事会战略判断文本 -->
@@ -1685,7 +1697,7 @@ ${debateRounds.round2.red || '无数据'}
             ${Icons.target}
             <span>董事会战略判断</span>
           </h3>
-          <p class="text-white text-base leading-relaxed font-normal text-left whitespace-pre-wrap">${summaryText}</p>
+          <div class="text-white text-base leading-relaxed font-normal text-left">${formattedSummary}</div>
         </div>
         
         ${audioUrl ? `
