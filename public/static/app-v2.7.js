@@ -1,7 +1,7 @@
 // Strat-OS v2.7.0 - Stage 4 Ultimate Evolution
 // UI 细节对齐 + 金字塔结构重塑 + 专家干预引擎
 
-console.log('🚀 [App] Loading Strat-OS v2.7.0 Stage 4...');
+console.log('[App] Loading Strat-OS v2.7.0 Stage 4...');
 
 // ========== 全局状态管理 ==========
 let currentStep = 0;
@@ -51,7 +51,7 @@ const Icons = {
 
 // ========== 步骤 0: 首页 ==========
 function renderHomePage() {
-  console.log('📱 [Step 0] Rendering homepage...');
+  console.log('[Step 0] Rendering homepage...');
   currentStep = 0;
   const app = document.getElementById('app');
   
@@ -113,7 +113,7 @@ function renderHomePage() {
 
 // ========== 启动流程 ==========
 async function handleLaunch() {
-  console.log('🎬 [Launch] Starting...');
+  console.log('[Launch] [Launch] Starting...');
   
   const companyInput = document.getElementById('companyInput').value.trim();
   const scenarioSelect = document.getElementById('scenarioSelect').value;
@@ -178,7 +178,7 @@ function renderStepper(activeStep) {
 
 // ========== 步骤 1: 情报侦察 ==========
 function renderIntelligencePage() {
-  console.log('📊 [Step 1] Rendering intelligence page...');
+  console.log('[Step 1] [Step 1] Rendering intelligence page...');
   currentStep = 1;
   const app = document.getElementById('app');
   
@@ -223,7 +223,7 @@ async function fetchIntelligence() {
     }
     
     intelligenceData = await response.json();
-    console.log('✅ [Intelligence] Data received:', intelligenceData);
+    console.log('[Success] [Intelligence] Data received:', intelligenceData);
     
     displayIntelligenceResults();
   } catch (error) {
@@ -289,7 +289,7 @@ function displayIntelligenceResults() {
 
 // ========== 步骤 2: MoE 红蓝竞技场（模型明牌展示） ==========
 function renderRedBlueArena() {
-  console.log('⚔️ [Step 2] Rendering MoE Red-Blue Arena...');
+  console.log('[Step 2] [Step 2] Rendering MoE Red-Blue Arena...');
   currentStep = 2;
   const app = document.getElementById('app');
   
@@ -314,7 +314,7 @@ function renderRedBlueArena() {
               <!-- 蓝方卡片（明牌 Moonshot Kimi） -->
               <div id="round1Blue" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-blue-800/50 hover:border-blue-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
                 <div class="flex items-center gap-2 mb-4">
-                  <span class="text-2xl">🟦</span>
+                  ${Icons.shield}
                   <div class="flex-1">
                     <div class="text-blue-400 font-semibold text-base">蓝方：产业链专家</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
@@ -331,7 +331,7 @@ function renderRedBlueArena() {
               <!-- 红方卡片（明牌 DeepSeek-V3） -->
               <div id="round1Red" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-rose-800/50 hover:border-rose-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
                 <div class="flex items-center gap-2 mb-4">
-                  <span class="text-2xl">🟥</span>
+                  ${Icons.alertTriangle}
                   <div class="flex-1">
                     <div class="text-rose-400 font-semibold text-base">红方：极值风控总监</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
@@ -356,7 +356,7 @@ function renderRedBlueArena() {
               <!-- 蓝方卡片 -->
               <div id="round2Blue" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-blue-800/50 hover:border-blue-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 opacity-50">
                 <div class="flex items-center gap-2 mb-4">
-                  <span class="text-2xl">🟦</span>
+                  ${Icons.shield}
                   <div class="flex-1">
                     <div class="text-blue-400 font-semibold text-base">蓝方反击</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
@@ -370,7 +370,7 @@ function renderRedBlueArena() {
               <!-- 红方卡片 -->
               <div id="round2Red" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-rose-800/50 hover:border-rose-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 opacity-50">
                 <div class="flex items-center gap-2 mb-4">
-                  <span class="text-2xl">🟥</span>
+                  ${Icons.alertTriangle}
                   <div class="flex-1">
                     <div class="text-rose-400 font-semibold text-base">红方终审</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
@@ -432,7 +432,7 @@ function renderRedBlueArena() {
 }
 
 async function startDebate() {
-  console.log('🎭 [Debate] Starting...');
+  console.log('[Debate] [Debate] Starting...');
   
   // Round 1 - Blue Team
   await callBlueTeam(1);
@@ -514,7 +514,7 @@ async function handleVoiceInput() {
     `;
     input.placeholder = '🎤 正在录音... 再次点击停止';
     
-    console.log('🎤 [STT] Recording started...');
+    console.log('[STT] [STT] Recording started...');
     
     // 创建 MediaRecorder
     audioChunks = [];
@@ -527,14 +527,14 @@ async function handleVoiceInput() {
     };
     
     mediaRecorder.onstop = async () => {
-      console.log('🎤 [STT] Recording stopped, processing...');
+      console.log('[STT] [STT] Recording stopped, processing...');
       
       // 停止所有音轨
       stream.getTracks().forEach(track => track.stop());
       
       // 合并音频数据
       const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-      console.log('🎤 [STT] Audio blob size:', audioBlob.size, 'bytes');
+      console.log('[STT] [STT] Audio blob size:', audioBlob.size, 'bytes');
       
       // 显示上传状态
       input.placeholder = '⏳ 正在转写...';
@@ -560,7 +560,7 @@ async function handleVoiceInput() {
         }
         
         const data = await response.json();
-        console.log('✅ [STT] Transcription:', data.text);
+        console.log('[Success] [STT] Transcription:', data.text);
         
         // 填充识别结果
         input.value = data.text || '';
@@ -613,7 +613,7 @@ async function handleExpertOverride() {
     return;
   }
   
-  console.log('🔧 [Expert Override] Triggering with:', input);
+  console.log('[Expert] [Expert Override] Triggering with:', input);
   
   // ⚡ 即时加载状态 - 禁用按钮并显示 spinner
   btn.disabled = true;
@@ -658,7 +658,7 @@ async function callBlueTeam(round) {
     container.innerHTML = `
       <div class="flex items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-2">
-          <span class="text-2xl">🟦</span>
+          ${Icons.shield}
           <div class="flex-1">
             <div class="text-blue-400 font-semibold text-base">蓝方反击</div>
             <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
@@ -723,7 +723,7 @@ async function callBlueTeam(round) {
     console.error(`❌ [Blue Team Round ${round}] Error:`, error);
     container.innerHTML = `
       <div class="flex items-center gap-2 mb-4">
-        <span class="text-2xl">🟦</span>
+        ${Icons.shield}
         <div class="flex-1">
           <div class="text-blue-400 font-semibold text-base">蓝方${round === 1 ? '立论' : '反击'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
@@ -732,7 +732,7 @@ async function callBlueTeam(round) {
       <div class="flex-1 bg-red-900/30 border-2 border-red-700 rounded-lg p-4">
         <div class="flex items-center gap-2 text-red-400 mb-3">
           ${Icons.alertTriangle}
-          <span class="font-semibold text-base">🚨 蓝方 API 调用失败</span>
+          <span class="font-semibold text-base"> 蓝方 API 调用失败</span>
         </div>
         <div class="space-y-2">
           <p class="text-red-300 text-sm font-mono leading-relaxed">${error.message}</p>
@@ -758,7 +758,7 @@ function displayBlueTeamAnalysis(round, analysis) {
   container.innerHTML = `
     <div class="flex items-center justify-between gap-2 mb-4">
       <div class="flex items-center gap-2">
-        <span class="text-2xl">🟦</span>
+        ${Icons.shield}
         <div class="flex-1">
           <div class="text-blue-400 font-semibold text-base">蓝方${round === 1 ? '立论' : '反击'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
@@ -781,7 +781,7 @@ async function callRedTeam(round) {
   container.innerHTML = `
     <div class="flex items-center justify-between gap-2 mb-4">
       <div class="flex items-center gap-2">
-        <span class="text-2xl">🟥</span>
+        ${Icons.alertTriangle}
         <div class="flex-1">
           <div class="text-rose-400 font-semibold text-base">红方${round === 1 ? '质疑' : '终审'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
@@ -849,7 +849,7 @@ async function callRedTeam(round) {
     console.error(`❌ [Red Team Round ${round}] Error:`, error);
     container.innerHTML = `
       <div class="flex items-center gap-2 mb-4">
-        <span class="text-2xl">🟥</span>
+        ${Icons.alertTriangle}
         <div class="flex-1">
           <div class="text-rose-400 font-semibold text-base">红方${round === 1 ? '质疑' : '终审'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
@@ -858,7 +858,7 @@ async function callRedTeam(round) {
       <div class="flex-1 bg-red-900/30 border-2 border-red-700 rounded-lg p-4">
         <div class="flex items-center gap-2 text-red-400 mb-3">
           ${Icons.alertTriangle}
-          <span class="font-semibold text-base">🚨 红方 API 调用失败</span>
+          <span class="font-semibold text-base"> 红方 API 调用失败</span>
         </div>
         <div class="space-y-2">
           <p class="text-red-300 text-sm font-mono leading-relaxed">${error.message}</p>
@@ -885,7 +885,7 @@ function displayRedTeamCritique(round, critique) {
   container.innerHTML = `
     <div class="flex items-center justify-between gap-2 mb-4">
       <div class="flex items-center gap-2">
-        <span class="text-2xl">🟥</span>
+        ${Icons.alertTriangle}
         <div class="flex-1">
           <div class="text-rose-400 font-semibold text-base">红方${round === 1 ? '质疑' : '终审'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
@@ -900,7 +900,7 @@ function displayRedTeamCritique(round, critique) {
   
   // ⚡ 关键修复：检测红方第二轮完成后立即解锁"决策内参"按钮
   if (round === 2) {
-    console.log('⚡ [Stream Fix] 红方第二轮完成，立即解锁决策内参按钮！');
+    console.log('[Fix] [Stream Fix] 红方第二轮完成，立即解锁决策内参按钮！');
     
     // 强制设置辩论状态为完成
     window.isDebateFinished = true;
@@ -911,7 +911,7 @@ function displayRedTeamCritique(round, critique) {
       nextStepBtn.disabled = false;
       nextStepBtn.classList.remove('opacity-50', 'cursor-not-allowed');
       nextStepBtn.classList.add('animate-pulse', 'shadow-lg', 'shadow-emerald-500/50');
-      console.log('✅ [Stream Fix] 决策内参按钮已解锁并高亮');
+      console.log('[Success] [Stream Fix] 决策内参按钮已解锁并高亮');
     }
   }
 }
@@ -958,7 +958,7 @@ ${debateRounds.round2.red || '无数据'}
     }
 
     const data = await response.json();
-    console.log('✅ [Judge] Success:', { hasExecutiveSummary: !!data.executive_summary, hasChartsData: !!data.charts_data });
+    console.log('[Success] [Judge] Success:', { hasExecutiveSummary: !!data.executive_summary, hasChartsData: !!data.charts_data });
     
     // 保存裁判结论（包含 executive_summary 和 charts_data）
     judgeConclusion = data;
@@ -1173,7 +1173,7 @@ function renderExecutiveBrief() {
 
 // ========== 步骤 4: 终极裁决（独立 Tab）==========
 function renderUltimateDecision() {
-  console.log('🎯 [Step 4] Rendering Ultimate Decision...');
+  console.log('[Chart] [Step 4] Rendering Ultimate Decision...');
   currentStep = 4;
   const app = document.getElementById('app');
   
@@ -1198,7 +1198,7 @@ function renderUltimateDecision() {
                 class="px-8 py-4 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 mx-auto"
                 onclick="generateExecutiveSummary()"
               >
-                <span class="text-xl">🚀</span>
+                ${Icons.zap}
                 <span>生成终极裁决与商业全景图</span>
               </button>
               <p class="text-slate-400 text-sm mt-3">并行执行：战略判断生成 + 语音播报 + 麦肯锡级配图</p>
@@ -1241,7 +1241,7 @@ const FALLBACK_CHART_DATA = {
 
 // ========== Recharts 图表渲染（强制兜底策略）==========
 function renderCharts() {
-  console.log('📊 [Charts] Rendering...');
+  console.log('[Step 1] [Charts] Rendering...');
   
   // 🚨 强制渲染逻辑：finalChartData = (API 返回 && 长度 > 0) ? real : fallback
   let radarData = FALLBACK_CHART_DATA.radar;
@@ -1254,21 +1254,21 @@ function renderCharts() {
     
     if (radar.length >= 3) {
       radarData = radar;
-      console.log('✅ [Charts] Using real radar data');
+      console.log('[Success] [Charts] Using real radar data');
     } else {
       console.warn('⚠️ [Charts] Radar data invalid, using FALLBACK');
     }
     
     if (funnel.length >= 3) {
       funnelData = funnel;
-      console.log('✅ [Charts] Using real funnel data');
+      console.log('[Success] [Charts] Using real funnel data');
     } else {
       console.warn('⚠️ [Charts] Funnel data invalid, using FALLBACK');
     }
     
     if (bar.length >= 2) {
       barData = bar;
-      console.log('✅ [Charts] Using real bar data');
+      console.log('[Success] [Charts] Using real bar data');
     } else {
       console.warn('⚠️ [Charts] Bar data invalid, using FALLBACK');
     }
@@ -1344,7 +1344,7 @@ function renderCharts() {
         )
       );
       ReactDOM.render(radarElement, radarContainer);
-      console.log('✅ [Charts] Radar chart rendered (McKinsey Style)');
+      console.log('[Success] [Charts] Radar chart rendered (McKinsey Style)');
     }
   } catch (error) {
     console.error('❌ [Charts] Radar chart render failed:', error);
@@ -1407,7 +1407,7 @@ function renderCharts() {
         )
       );
       ReactDOM.render(funnelElement, funnelContainer);
-      console.log('✅ [Charts] Funnel chart rendered (McKinsey Style)');
+      console.log('[Success] [Charts] Funnel chart rendered (McKinsey Style)');
     }
   } catch (error) {
     console.error('❌ [Charts] Funnel chart render failed:', error);
@@ -1469,13 +1469,13 @@ function renderCharts() {
         )
       );
       ReactDOM.render(barElement, barContainer);
-      console.log('✅ [Charts] Bar chart rendered (McKinsey Style)');
+      console.log('[Success] [Charts] Bar chart rendered (McKinsey Style)');
     }
   } catch (error) {
     console.error('❌ [Charts] Bar chart render failed:', error);
   }
   
-  console.log('✅ [Charts] All charts rendering completed');
+  console.log('[Success] [Charts] All charts rendering completed');
 }
 
 // ========== 步骤导航 ==========
@@ -1499,11 +1499,11 @@ function navigateToStep(step) {
 
 // ========== 应用初始化 ==========
 function initApp() {
-  console.log('🎬 [App] Initializing...');
+  console.log('[Launch] [App] Initializing...');
   
   try {
     renderHomePage();
-    console.log('✅ [App] Initialized successfully');
+    console.log('[Success] [App] Initialized successfully');
   } catch (error) {
     console.error('❌ [App] Initialization failed:', error);
     document.getElementById('app').innerHTML = `
@@ -1525,7 +1525,7 @@ if (document.readyState === 'loading') {
   console.log('⏳ [DOM] Document still loading, waiting for DOMContentLoaded...');
   document.addEventListener('DOMContentLoaded', initApp);
 } else {
-  console.log('✅ [DOM] Document already loaded, initializing immediately...');
+  console.log('[Success] [DOM] Document already loaded, initializing immediately...');
   initApp();
 }
 
@@ -1629,7 +1629,7 @@ ${debateRounds.round2.red || '无数据'}
     let summaryText = '';
     if (summaryResult.status === 'fulfilled' && summaryResult.value.summary) {
       summaryText = summaryResult.value.summary;
-      console.log('✅ [Executive] Summary generated:', summaryText.substring(0, 50));
+      console.log('[Success] [Executive] Summary generated:', summaryText.substring(0, 50));
     } else {
       console.error('❌ [Executive] Summary generation failed:', summaryResult.reason);
       summaryText = '基于当前市场环境和竞争格局，建议谨慎推进该战略。关键风险点在于成本控制和市场接受度，需要进一步测试验证。机会窗口有限，建议3个月内完成市场调研并做出最终决策。';
@@ -1656,7 +1656,7 @@ ${debateRounds.round2.red || '无数据'}
     let ttsError = null;
     if (ttsResult2.status === 'fulfilled' && ttsResult2.value instanceof Blob) {
       audioUrl = URL.createObjectURL(ttsResult2.value);
-      console.log('✅ [Executive] TTS generated, audio URL:', audioUrl);
+      console.log('[Success] [Executive] TTS generated, audio URL:', audioUrl);
     } else {
       const reason = ttsResult2.reason || ttsResult2.value;
       ttsError = reason?.message || reason?.error || reason?.toString() || '未知错误';
@@ -1668,7 +1668,7 @@ ${debateRounds.round2.red || '无数据'}
     let imageError = null;
     if (imageResult2.status === 'fulfilled' && imageResult2.value.imageUrl) {
       imageUrl = imageResult2.value.imageUrl;
-      console.log('✅ [Executive] Image generated:', imageUrl);
+      console.log('[Success] [Executive] Image generated:', imageUrl);
     } else {
       const reason = imageResult2.reason || imageResult2.value;
       imageError = reason?.message || reason?.error || reason?.toString() || '未知错误';
@@ -1767,13 +1767,13 @@ ${debateRounds.round2.red || '无数据'}
       </div>
     `;
     
-    console.log('✅ [Executive] Stage 4 completed');
+    console.log('[Success] [Executive] Stage 4 completed');
     
   } catch (error) {
     console.error('❌ [Executive] Error:', error);
     container.innerHTML = `
       <div class="bg-red-900/30 p-6 rounded-xl border border-red-700/50">
-        <h3 class="text-red-300 font-bold mb-2">⚠️ 生成失败</h3>
+        <h3 class="text-red-300 font-bold mb-2"> 生成失败</h3>
         <p class="text-slate-300">错误详情: ${error.message}</p>
       </div>
     `;
@@ -1787,4 +1787,4 @@ window.renderExecutiveBrief = renderExecutiveBrief;
 window.renderUltimateDecision = renderUltimateDecision;
 window.generateExecutiveSummary = generateExecutiveSummary;
 
-console.log('✅ [App] v2.7.0 Stage 4 Ultimate Evolution script loaded');
+console.log('[Success] [App] v2.7.0 Stage 4 Ultimate Evolution script loaded');

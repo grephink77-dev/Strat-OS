@@ -99,7 +99,7 @@ app.post('/api/intelligence', async (c) => {
           q: query,
           gl: 'cn',
           hl: 'zh-cn',
-          num: 20  // 🔥 情报深度翻倍：从 5 提升至 20
+          num: 20  //  情报深度翻倍：从 5 提升至 20
         })
       })
 
@@ -379,7 +379,7 @@ ${expertOverride ? `
 
     if (!response.ok) {
       const errorText = await response.text()
-      console.error('❌ [Red Team] API Error:', response.status, errorText)
+      console.error(' [Red Team] API Error:', response.status, errorText)
       throw new Error(`DeepSeek API 请求失败: ${response.status} - ${errorText}`)
     }
 
@@ -392,7 +392,7 @@ ${expertOverride ? `
     // 直接返回纯文本分析（金字塔结构）
     const critique = data.choices[0].message.content || '无返回数据'
     
-    console.log('✅ [Red Team] Success, critique length:', critique.length)
+    console.log(' [Red Team] Success, critique length:', critique.length)
 
     return c.json({ 
       red_team_critique: critique,
@@ -515,7 +515,7 @@ ${debateTranscript}
       throw new Error('DeepSeek API 返回数据格式异常')
     }
 
-    // 🚨 强化 JSON 清洗（防止 Markdown 污染）
+    //  强化 JSON 清洗（防止 Markdown 污染）
     const cleanJsonString = (rawContent: string): string => {
       let cleaned = rawContent.trim()
       
@@ -529,7 +529,7 @@ ${debateTranscript}
       const lastBrace = cleaned.lastIndexOf('}')
       
       if (firstBrace === -1 || lastBrace === -1 || firstBrace >= lastBrace) {
-        console.error('❌ JSON 结构异常，原始内容:', rawContent.substring(0, 200))
+        console.error(' JSON 结构异常，原始内容:', rawContent.substring(0, 200))
         throw new Error('无法在返回内容中找到有效的 JSON 结构')
       }
       
@@ -557,14 +557,14 @@ ${debateTranscript}
         throw new Error('JSON 结构不完整，缺少必需字段')
       }
       
-      console.log('✅ [Judge] JSON 解析成功:', {
+      console.log(' [Judge] JSON 解析成功:', {
         hasExecutiveSummary: !!judgeResult.executive_summary,
         hasChartsData: !!judgeResult.charts_data,
         radarLength: judgeResult.charts_data?.radar?.length || 0
       })
       
     } catch (parseError: any) {
-      console.error('❌ [Judge] JSON 解析失败:', parseError)
+      console.error(' [Judge] JSON 解析失败:', parseError)
       console.error('📄 [Judge] 原始内容前 500 字符:', data.choices[0].message.content.substring(0, 500))
       throw new Error(`DeepSeek 返回的内容解析失败: ${parseError.message}`)
     }
@@ -614,17 +614,17 @@ app.post('/api/stt', async (c) => {
 
     if (!response.ok) {
       const errorText = await response.text()
-      console.error('❌ [STT] SiliconFlow API Error:', response.status, errorText)
+      console.error(' [STT] SiliconFlow API Error:', response.status, errorText)
       throw new Error(`STT API 请求失败: ${response.status}`)
     }
 
     const data = await response.json()
-    console.log('✅ [STT] Transcription success:', data.text?.substring(0, 100))
+    console.log(' [STT] Transcription success:', data.text?.substring(0, 100))
 
     return c.json({ text: data.text || '' })
 
   } catch (error: any) {
-    console.error('❌ [STT] Error:', error)
+    console.error(' [STT] Error:', error)
     return c.json({ 
       error: '语音转写失败', 
       message: error.message 
@@ -682,19 +682,19 @@ ${debateTranscript}
 
     if (!response.ok) {
       const errorText = await response.text()
-      console.error('❌ [Executive] API Error:', response.status, errorText)
+      console.error(' [Executive] API Error:', response.status, errorText)
       throw new Error(`Executive Summary API 请求失败: ${response.status}`)
     }
 
     const data = await response.json()
     const summaryText = data.choices[0].message.content.trim()
     
-    console.log('✅ [Executive] Summary generated:', summaryText.substring(0, 50))
+    console.log(' [Executive] Summary generated:', summaryText.substring(0, 50))
 
     return c.json({ summary: summaryText })
 
   } catch (error: any) {
-    console.error('❌ [Executive] Error:', error)
+    console.error(' [Executive] Error:', error)
     return c.json({ 
       error: '生成高管总结失败', 
       message: error.message 
@@ -711,11 +711,11 @@ app.post('/api/tts', async (c) => {
       return c.json({ error: '缺少文本内容' }, 400)
     }
 
-    // 🔥 硬编码真实凭证（不依赖环境变量）
+    //  硬编码真实凭证（不依赖环境变量）
     const API_KEY = 'sk-brhvspeyctwxnpyfnejaagxijotlmjxduenpnamyvqqxzete'
 
-    console.log('🔊 [TTS] Generating speech for text length:', text.length)
-    console.log('🔧 [TTS] Using hardcoded API:', {
+    console.log(' [TTS] Generating speech for text length:', text.length)
+    console.log(' [TTS] Using hardcoded API:', {
       url: 'https://api.siliconflow.cn/v1/audio/speech',
       model: 'fishaudio/fish-speech-1.5',
       voice: 'fishaudio/fish-speech-1.5:benjamin',
@@ -737,16 +737,16 @@ app.post('/api/tts', async (c) => {
       })
     })
 
-    // 🚨 强制暴露真实错误信息
+    //  强制暴露真实错误信息
     if (!response.ok) {
       let errorDetail = ''
       try {
         const errData = await response.json()
         errorDetail = JSON.stringify(errData)
-        console.error('❌ [TTS] SiliconFlow API JSON Error:', response.status, errData)
+        console.error(' [TTS] SiliconFlow API JSON Error:', response.status, errData)
       } catch (parseError) {
         errorDetail = await response.text()
-        console.error('❌ [TTS] SiliconFlow API Text Error:', response.status, errorDetail)
+        console.error(' [TTS] SiliconFlow API Text Error:', response.status, errorDetail)
       }
       
       // 返回详细错误信息给前端
@@ -758,9 +758,9 @@ app.post('/api/tts', async (c) => {
       }, 500)
     }
 
-    // ✅ 强制二进制流返回
+    //  强制二进制流返回
     const arrayBuffer = await response.arrayBuffer()
-    console.log('✅ [TTS] Audio generated:', arrayBuffer.byteLength, 'bytes')
+    console.log(' [TTS] Audio generated:', arrayBuffer.byteLength, 'bytes')
 
     return new Response(arrayBuffer, {
       headers: {
@@ -770,7 +770,7 @@ app.post('/api/tts', async (c) => {
     })
 
   } catch (error: any) {
-    console.error('❌ [TTS] Unexpected error:', error)
+    console.error(' [TTS] Unexpected error:', error)
     return c.json({ 
       error: '语音合成失败（捕获异常）', 
       message: error.message || error.toString(),
@@ -782,21 +782,21 @@ app.post('/api/tts', async (c) => {
 // ========== Stage 4: 生成麦肯锡级商业配图 (Volcengine 豆包) ==========
 app.post('/api/generate-image', async (c) => {
   try {
-    console.log('🎨 [Image] Generating McKinsey-style business visualization...')
+    console.log(' [Image] Generating McKinsey-style business visualization...')
 
-    // 🔥 硬编码真实凭证（不依赖环境变量）
+    //  硬编码真实凭证（不依赖环境变量）
     const API_KEY = '8b57d8db-02fd-420f-885d-664c17a7d0f3'
     const ENDPOINT = 'ep-20260312204418-wgfqk'
     
     const prompt = 'Minimalist futuristic business strategy concept, abstract data visualization, glowing cyan and dark blue lines, McKinsey consulting style, professional, ultra high resolution, 8k.'
 
-    console.log('🔧 [Image] Using hardcoded credentials:', {
+    console.log(' [Image] Using hardcoded credentials:', {
       url: 'https://ark.cn-beijing.volces.com/api/v3/images/generations',
       model: ENDPOINT,
       apiKeyPrefix: API_KEY.substring(0, 20) + '...'
     })
 
-    // 🔥 强制硬编码请求体（严格按照火山引擎 API 文档）
+    //  强制硬编码请求体（严格按照火山引擎 API 文档）
     // ⚠️ 火山引擎要求至少 3,686,400 像素，使用 2048x2048 (4,194,304 像素)
     const requestBody = {
       model: ENDPOINT,
@@ -819,17 +819,17 @@ app.post('/api/generate-image', async (c) => {
 
     console.log('📡 [Image] Response status:', response.status, response.statusText)
 
-    // 🚨 强制暴露真实错误信息
+    //  强制暴露真实错误信息
     if (!response.ok) {
       let errorDetail = ''
       let errData = null
       try {
         errData = await response.json()
         errorDetail = JSON.stringify(errData, null, 2)
-        console.error('❌ [Image] Volcengine API JSON Error:', response.status, errData)
+        console.error(' [Image] Volcengine API JSON Error:', response.status, errData)
       } catch (parseError) {
         errorDetail = await response.text()
-        console.error('❌ [Image] Volcengine API Text Error:', response.status, errorDetail)
+        console.error(' [Image] Volcengine API Text Error:', response.status, errorDetail)
       }
       
       // 返回详细错误信息给前端
@@ -849,7 +849,7 @@ app.post('/api/generate-image', async (c) => {
     const imageUrl = data.data?.[0]?.url
     
     if (!imageUrl) {
-      console.error('❌ [Image] No URL in response:', data)
+      console.error(' [Image] No URL in response:', data)
       return c.json({ 
         error: '未返回图片 URL', 
         message: '火山引擎响应中未包含图片 URL',
@@ -857,12 +857,12 @@ app.post('/api/generate-image', async (c) => {
       }, 500)
     }
 
-    console.log('✅ [Image] Image generated:', imageUrl)
+    console.log(' [Image] Image generated:', imageUrl)
 
     return c.json({ imageUrl })
 
   } catch (error: any) {
-    console.error('❌ [Image] Unexpected error:', error)
+    console.error(' [Image] Unexpected error:', error)
     return c.json({ 
       error: '图片生成失败（捕获异常）', 
       message: error.message || error.toString(),
