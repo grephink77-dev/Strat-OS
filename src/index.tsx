@@ -788,7 +788,7 @@ app.post('/api/generate-image', async (c) => {
     const API_KEY = '8b57d8db-02fd-420f-885d-664c17a7d0f3'
     const ENDPOINT = 'ep-20260312204418-wgfqk'
     
-    const prompt = 'Minimalist futuristic business strategy concept, abstract data visualization, glowing cyan and dark blue lines, McKinsey consulting style, professional, ultra high resolution, 8k.'
+    const prompt = 'Minimalist corporate metaphor, a glowing crystal chess king standing on a dark glass table, surrounded by shattered opponent pieces, cyber blue and teal lighting, high-end business strategy concept, 3D cinematic render, ultra-high resolution, 8k, McKinsey style, clean composition.'
 
     console.log(' [Image] Using hardcoded credentials:', {
       url: 'https://ark.cn-beijing.volces.com/api/v3/images/generations',

@@ -231,7 +231,7 @@ async function fetchIntelligence() {
     document.getElementById('intelligenceResults').innerHTML = `
       <div class="text-rose-400 p-6 bg-rose-900/20 rounded-lg border border-rose-800">
         <div class="flex items-center gap-2 justify-center mb-2">
-          ${Icons.alertTriangle}
+          <span class="text-2xl">🟥</span>
           <span class="font-semibold">情报收集失败</span>
         </div>
         <p class="text-sm text-rose-300">${error.message}</p>
@@ -314,7 +314,7 @@ function renderRedBlueArena() {
               <!-- 蓝方卡片（明牌 Moonshot Kimi） -->
               <div id="round1Blue" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-blue-800/50 hover:border-blue-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
                 <div class="flex items-center gap-2 mb-4">
-                  ${Icons.shield}
+                  <span class="text-2xl">🟦</span>
                   <div class="flex-1">
                     <div class="text-blue-400 font-semibold text-base">蓝方：产业链专家</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
@@ -331,7 +331,7 @@ function renderRedBlueArena() {
               <!-- 红方卡片（明牌 DeepSeek-V3） -->
               <div id="round1Red" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-rose-800/50 hover:border-rose-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
                 <div class="flex items-center gap-2 mb-4">
-                  ${Icons.alertTriangle}
+                  <span class="text-2xl">🟥</span>
                   <div class="flex-1">
                     <div class="text-rose-400 font-semibold text-base">红方：极值风控总监</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
@@ -356,7 +356,7 @@ function renderRedBlueArena() {
               <!-- 蓝方卡片 -->
               <div id="round2Blue" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-blue-800/50 hover:border-blue-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 opacity-50">
                 <div class="flex items-center gap-2 mb-4">
-                  ${Icons.shield}
+                  <span class="text-2xl">🟦</span>
                   <div class="flex-1">
                     <div class="text-blue-400 font-semibold text-base">蓝方反击</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
@@ -370,7 +370,7 @@ function renderRedBlueArena() {
               <!-- 红方卡片 -->
               <div id="round2Red" class="h-full flex flex-col bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-rose-800/50 hover:border-rose-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 opacity-50">
                 <div class="flex items-center gap-2 mb-4">
-                  ${Icons.alertTriangle}
+                  <span class="text-2xl">🟥</span>
                   <div class="flex-1">
                     <div class="text-rose-400 font-semibold text-base">红方终审</div>
                     <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
@@ -658,7 +658,7 @@ async function callBlueTeam(round) {
     container.innerHTML = `
       <div class="flex items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-2">
-          ${Icons.shield}
+          <span class="text-2xl">🟦</span>
           <div class="flex-1">
             <div class="text-blue-400 font-semibold text-base">蓝方反击</div>
             <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
@@ -723,7 +723,7 @@ async function callBlueTeam(round) {
     console.error(`❌ [Blue Team Round ${round}] Error:`, error);
     container.innerHTML = `
       <div class="flex items-center gap-2 mb-4">
-        ${Icons.shield}
+        <span class="text-2xl">🟦</span>
         <div class="flex-1">
           <div class="text-blue-400 font-semibold text-base">蓝方${round === 1 ? '立论' : '反击'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
@@ -731,7 +731,7 @@ async function callBlueTeam(round) {
       </div>
       <div class="flex-1 bg-red-900/30 border-2 border-red-700 rounded-lg p-4">
         <div class="flex items-center gap-2 text-red-400 mb-3">
-          ${Icons.alertTriangle}
+          <span class="text-2xl">🟥</span>
           <span class="font-semibold text-base"> 蓝方 API 调用失败</span>
         </div>
         <div class="space-y-2">
@@ -758,7 +758,7 @@ function displayBlueTeamAnalysis(round, analysis) {
   container.innerHTML = `
     <div class="flex items-center justify-between gap-2 mb-4">
       <div class="flex items-center gap-2">
-        ${Icons.shield}
+        <span class="text-2xl">🟦</span>
         <div class="flex-1">
           <div class="text-blue-400 font-semibold text-base">蓝方${round === 1 ? '立论' : '反击'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by Moonshot Kimi</div>
@@ -781,7 +781,7 @@ async function callRedTeam(round) {
   container.innerHTML = `
     <div class="flex items-center justify-between gap-2 mb-4">
       <div class="flex items-center gap-2">
-        ${Icons.alertTriangle}
+        <span class="text-2xl">🟥</span>
         <div class="flex-1">
           <div class="text-rose-400 font-semibold text-base">红方${round === 1 ? '质疑' : '终审'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
@@ -849,7 +849,7 @@ async function callRedTeam(round) {
     console.error(`❌ [Red Team Round ${round}] Error:`, error);
     container.innerHTML = `
       <div class="flex items-center gap-2 mb-4">
-        ${Icons.alertTriangle}
+        <span class="text-2xl">🟥</span>
         <div class="flex-1">
           <div class="text-rose-400 font-semibold text-base">红方${round === 1 ? '质疑' : '终审'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
@@ -857,7 +857,7 @@ async function callRedTeam(round) {
       </div>
       <div class="flex-1 bg-red-900/30 border-2 border-red-700 rounded-lg p-4">
         <div class="flex items-center gap-2 text-red-400 mb-3">
-          ${Icons.alertTriangle}
+          <span class="text-2xl">🟥</span>
           <span class="font-semibold text-base"> 红方 API 调用失败</span>
         </div>
         <div class="space-y-2">
@@ -885,7 +885,7 @@ function displayRedTeamCritique(round, critique) {
   container.innerHTML = `
     <div class="flex items-center justify-between gap-2 mb-4">
       <div class="flex items-center gap-2">
-        ${Icons.alertTriangle}
+        <span class="text-2xl">🟥</span>
         <div class="flex-1">
           <div class="text-rose-400 font-semibold text-base">红方${round === 1 ? '质疑' : '终审'}</div>
           <div class="text-slate-500 text-xs mt-0.5">Powered by DeepSeek-V3</div>
@@ -1104,7 +1104,7 @@ function renderExecutiveBrief() {
             <!-- 痛点在哪 -->
             <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-amber-800/50 hover:border-amber-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
               <div class="flex items-center gap-2 mb-4">
-                ${Icons.alertTriangle}
+                <span class="text-2xl">🟥</span>
                 <h3 class="text-amber-400 font-semibold text-base">痛点在哪</h3>
               </div>
               <p class="text-slate-300 text-sm leading-relaxed">${summary.pain_points || '无数据'}</p>
@@ -1142,7 +1142,7 @@ function renderExecutiveBrief() {
           </div>
           
           <!-- 🌉 阶段 3→4 桥梁：引导语与按钮 -->
-          <div class="mt-12 p-3 bg-gradient-to-r from-purple-900/30 to-red-900/30 backdrop-blur-md rounded-xl border-2 border-purple-700/50 flex items-center justify-between">
+          <div class="mt-12 p-2 bg-gradient-to-r from-purple-900/30 to-red-900/30 backdrop-blur-md rounded-xl border-2 border-purple-700/50 flex items-center justify-between">
             <div class="flex items-center gap-3 text-purple-300 font-medium">
               ${Icons.crown}
               <span>红蓝博弈已结束</span>
@@ -1186,7 +1186,7 @@ function renderUltimateDecision() {
           <div class="flex items-center justify-between mb-6">
             <div class="flex items-center gap-3">
               ${Icons.crown}
-              <h2 class="text-2xl font-bold text-red-300">董事会终极战略裁决</h2>
+              <h2 class="text-2xl font-bold text-red-300">【Strat-OS 终极判断总结】</h2>
             </div>
             <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-300 border border-red-500/50">Executive Summary</span>
           </div>
@@ -1294,7 +1294,7 @@ function renderCharts() {
       const radarElement = React.createElement(ResponsiveContainer, { width: '100%', height: 300 },
         React.createElement(RadarChart, { data: radarData },
           // 极简网格：完全透明
-          React.createElement(PolarGrid, { stroke: 'transparent' }),
+          React.createElement(PolarGrid, { strokeDasharray: '3 3', stroke: '#475569', opacity: 0.3 }),
           // 维度标签：McKinsey Gray
           React.createElement(PolarAngleAxis, { 
             dataKey: 'subject', 
@@ -1358,7 +1358,7 @@ function renderCharts() {
         React.createElement(BarChart, { 
           data: funnelData, 
           layout: 'vertical', 
-          margin: { left: 10, right: 10, top: 10, bottom: 40 } 
+          margin: { left: 10, right: 50, top: 10, bottom: 40 } 
         },
           // 移除网格
           // React.createElement(CartesianGrid) - 完全移除
@@ -1377,7 +1377,8 @@ function renderCharts() {
             tick: { fill: '#94a3b8', fontSize: 12, fontWeight: 500 },
             axisLine: false,
             tickLine: false,
-            width: 75
+            width: 80,
+            barSize: 30
           }),
           // Tooltip 深色主题
           React.createElement(Tooltip, { 
@@ -1393,6 +1394,7 @@ function renderCharts() {
           React.createElement(Bar, { 
             dataKey: 'value', 
             fill: colors.primary, 
+            barSize: 30,
             radius: [0, 8, 8, 0] 
           },
             // 在柱子右侧显示数值
@@ -1428,7 +1430,7 @@ function renderCharts() {
           // X轴：隐藏线条和刻度，强制水平显示
           React.createElement(XAxis, { 
             dataKey: 'name', 
-            tick: { fill: '#94a3b8', fontSize: 11, fontWeight: 500 }, 
+            tick: { fill: '#94a3b8', fontSize: 10, fontWeight: 500 }, 
             angle: 0, 
             textAnchor: 'middle',
             height: 60,
@@ -1454,7 +1456,8 @@ function renderCharts() {
           // 柱子：深青色 + 数值标签
           React.createElement(Bar, { 
             dataKey: 'value', 
-            fill: colors.secondary, 
+            fill: colors.secondary,
+            barSize: 30,
             radius: [8, 8, 0, 0] 
           },
             // 在柱子顶部显示数值
@@ -1510,7 +1513,7 @@ function initApp() {
       <div class="min-h-screen bg-[#051C2C] flex items-center justify-center p-8">
         <div class="text-center text-rose-400">
           <div class="flex items-center gap-2 justify-center mb-4">
-            ${Icons.alertTriangle}
+            <span class="text-2xl">🟥</span>
             <h2 class="text-2xl font-bold">应用初始化失败</h2>
           </div>
           <p class="text-slate-300">${error.message}</p>
@@ -1691,22 +1694,14 @@ ${debateRounds.round2.red || '无数据'}
     
     container.innerHTML = `
       <div class="max-w-5xl mx-auto space-y-8">
-        <!-- 第一层：董事会战略判断文本 -->
+        <!-- 第一层：战略判断文本 -->
         <div class="bg-gradient-to-br from-red-900/30 to-slate-900/30 backdrop-blur-md p-10 rounded-xl border border-red-700/50">
-          <h3 class="text-lg font-bold text-red-300 mb-6 flex items-center gap-3">
-            ${Icons.target}
-            <span>董事会战略判断</span>
-          </h3>
           <div class="text-white text-base leading-relaxed font-normal text-left">${formattedSummary}</div>
         </div>
         
         ${audioUrl ? `
-        <!-- 第二层：高管语音汇报 -->
+        <!-- 第二层：语音汇报 -->
         <div class="bg-gradient-to-r from-blue-900/30 to-purple-900/30 backdrop-blur-md p-8 rounded-xl border border-blue-700/50">
-          <h3 class="text-lg font-bold text-blue-300 mb-6 flex items-center gap-3">
-            ${Icons.volume2}
-            <span>高管语音汇报</span>
-          </h3>
           <audio 
             controls 
             class="w-full max-w-3xl mx-auto" 
@@ -1721,7 +1716,7 @@ ${debateRounds.round2.red || '无数据'}
         <!-- TTS 生成失败警示框 -->
         <div class="bg-red-900/40 backdrop-blur-md p-6 rounded-xl border-2 border-red-600/70">
           <h3 class="text-red-300 font-bold mb-3 flex items-center gap-2">
-            ${Icons.alertTriangle}
+            <span class="text-2xl">🟥</span>
             <span>语音生成失败</span>
           </h3>
           <div class="bg-red-950/50 p-4 rounded-lg border border-red-800/50">
@@ -1734,10 +1729,6 @@ ${debateRounds.round2.red || '无数据'}
         ${imageUrl ? `
         <!-- 第三层：商业全景大图 -->
         <div class="bg-slate-900/30 backdrop-blur-md p-6 rounded-xl border border-slate-700/50">
-          <h3 class="text-lg font-bold text-slate-300 mb-6 flex items-center gap-3">
-            ${Icons.image}
-            <span>商业全景可视化</span>
-          </h3>
           <div class="relative w-full">
             <!-- 加载骨架 (图片加载前显示) -->
             <div id="imageSkeleton" class="absolute inset-0 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-lg animate-pulse" style="padding-top: 100%;"></div>
@@ -1755,7 +1746,7 @@ ${debateRounds.round2.red || '无数据'}
         <!-- 图片生成失败警示框 -->
         <div class="bg-red-900/40 backdrop-blur-md p-6 rounded-xl border-2 border-red-600/70">
           <h3 class="text-red-300 font-bold mb-3 flex items-center gap-2">
-            ${Icons.alertTriangle}
+            <span class="text-2xl">🟥</span>
             <span>图片生成失败</span>
           </h3>
           <div class="bg-red-950/50 p-4 rounded-lg border border-red-800/50">
