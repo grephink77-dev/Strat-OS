@@ -444,13 +444,24 @@ async function startDebate() {
   // Round 2 - Red Team
   await callRedTeam(2);
   
+  // 🔄 UX 缓冲：在生成决策内参期间显示加载状态
+  const btn = document.getElementById('proceedToJudge');
+  btn.disabled = true;
+  btn.className = 'mt-8 w-full bg-slate-700 text-slate-400 font-semibold py-4 px-6 rounded-lg transition-all flex items-center justify-center gap-2 cursor-not-allowed opacity-70';
+  btn.innerHTML = `
+    <svg class="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+      <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+      <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+    </svg>
+    <span>后台正在进行最终汇总，大约需要 20 秒，敬请稍等...</span>
+  `;
+  
   // Call Judge API to generate final conclusion
   await callJudgeAPI();
   
   // Enable Expert Override & Judge Button
   enableExpertOverride();
   
-  const btn = document.getElementById('proceedToJudge');
   btn.disabled = false;
   btn.className = 'mt-8 w-full bg-teal-500 hover:bg-teal-600 text-white font-semibold py-4 px-6 rounded-lg transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer';
   btn.innerHTML = `${Icons.target}<span>查看高管决策内参</span>`;
@@ -1663,64 +1674,30 @@ ${debateRounds.round2.red || '无数据'}
       console.error('❌ [Executive] Image generation failed:', imageError);
     }
     
-    // 渲染最终结果
+    // 渲染最终结果 - 🔥 上下单列结构（高管级排版）
     container.innerHTML = `
-      <div class="space-y-8">
-        <!-- 总结文本 + 配图 -->
-        <div class="grid grid-cols-1 ${imageUrl ? 'md:grid-cols-2' : ''} gap-6">
-          <!-- 战略判断文本 -->
-          <div class="bg-gradient-to-br from-red-900/30 to-slate-900/30 backdrop-blur-md p-8 rounded-xl border border-red-700/50">
-            <h3 class="text-xl font-bold text-red-300 mb-4 flex items-center gap-2">
-              <span>🎯</span>
-              <span>董事会战略判断</span>
-            </h3>
-            <p class="text-white text-lg leading-relaxed font-medium">${summaryText}</p>
-          </div>
-          
-          ${imageUrl ? `
-          <!-- 麦肯锡级配图 -->
-          <div class="bg-slate-900/30 backdrop-blur-md p-4 rounded-xl border border-slate-700/50">
-            <h3 class="text-lg font-bold text-slate-300 mb-4 text-center">商业全景可视化</h3>
-            <div class="relative">
-              <!-- 加载骨架 (图片加载前显示) -->
-              <div id="imageSkeleton" class="absolute inset-0 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-lg animate-pulse"></div>
-              <!-- 实际图片 -->
-              <img 
-                src="${imageUrl}" 
-                alt="McKinsey Business Visualization" 
-                class="w-full rounded-lg shadow-lg relative z-10 opacity-0 transition-opacity duration-500" 
-                onload="this.classList.add('opacity-100'); document.getElementById('imageSkeleton').style.display='none';"
-                onerror="this.style.display='none'; document.getElementById('imageSkeleton').innerHTML='<div class=\\'flex items-center justify-center h-64 text-slate-400\\'>图片加载失败</div>';"
-              />
-            </div>
-          </div>
-          ` : imageError ? `
-          <!-- 图片生成失败警示框 -->
-          <div class="bg-red-900/40 backdrop-blur-md p-6 rounded-xl border-2 border-red-600/70">
-            <h3 class="text-red-300 font-bold mb-3 flex items-center gap-2">
-              <span>🚨</span>
-              <span>图片生成失败</span>
-            </h3>
-            <div class="bg-red-950/50 p-4 rounded-lg border border-red-800/50">
-              <p class="text-red-200 text-sm font-mono break-words">${imageError}</p>
-            </div>
-            <p class="text-slate-400 text-xs mt-3">请检查：1) 火山引擎 API 配置 2) 网络连接 3) API 配额</p>
-          </div>
-          ` : ''}
+      <div class="max-w-5xl mx-auto space-y-8">
+        <!-- 第一层：董事会战略判断文本 -->
+        <div class="bg-gradient-to-br from-red-900/30 to-slate-900/30 backdrop-blur-md p-10 rounded-xl border border-red-700/50">
+          <h3 class="text-2xl font-bold text-red-300 mb-6 flex items-center justify-center gap-3">
+            <span>🎯</span>
+            <span>董事会战略判断</span>
+          </h3>
+          <p class="text-white text-xl leading-relaxed font-medium text-center">${summaryText}</p>
         </div>
         
         ${audioUrl ? `
-        <!-- 语音播报器 -->
-        <div class="bg-gradient-to-r from-blue-900/30 to-purple-900/30 backdrop-blur-md p-6 rounded-xl border border-blue-700/50">
-          <h3 class="text-lg font-bold text-blue-300 mb-4 flex items-center gap-2">
+        <!-- 第二层：高管语音汇报 -->
+        <div class="bg-gradient-to-r from-blue-900/30 to-purple-900/30 backdrop-blur-md p-8 rounded-xl border border-blue-700/50">
+          <h3 class="text-xl font-bold text-blue-300 mb-6 flex items-center justify-center gap-3">
             <span>🔊</span>
             <span>高管语音汇报</span>
           </h3>
           <audio 
             controls 
-            class="w-full" 
+            class="w-full max-w-3xl mx-auto" 
             autoplay
-            onerror="console.error('❌ Audio playback failed'); this.parentElement.innerHTML += '<p class=\\'text-red-400 text-sm mt-2\\'>音频播放失败</p>';"
+            onerror="console.error('❌ Audio playback failed'); this.parentElement.innerHTML += '<p class=\\'text-red-400 text-sm mt-4 text-center\\'>音频播放失败</p>';"
           >
             <source src="${audioUrl}" type="audio/mpeg">
             您的浏览器不支持音频播放
@@ -1737,6 +1714,37 @@ ${debateRounds.round2.red || '无数据'}
             <p class="text-red-200 text-sm font-mono break-words">${ttsError}</p>
           </div>
           <p class="text-slate-400 text-xs mt-3">请检查：1) SiliconFlow API 配置 2) 网络连接 3) API 配额</p>
+        </div>
+        ` : ''}
+        
+        ${imageUrl ? `
+        <!-- 第三层：商业全景大图 -->
+        <div class="bg-slate-900/30 backdrop-blur-md p-6 rounded-xl border border-slate-700/50">
+          <h3 class="text-xl font-bold text-slate-300 mb-6 text-center">商业全景可视化 (2048x2048)</h3>
+          <div class="relative w-full">
+            <!-- 加载骨架 (图片加载前显示) -->
+            <div id="imageSkeleton" class="absolute inset-0 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-lg animate-pulse" style="padding-top: 100%;"></div>
+            <!-- 实际图片 (全宽展示) -->
+            <img 
+              src="${imageUrl}" 
+              alt="McKinsey Business Visualization" 
+              class="w-full rounded-lg shadow-2xl relative z-10 opacity-0 transition-opacity duration-500" 
+              onload="this.classList.add('opacity-100'); document.getElementById('imageSkeleton').style.display='none';"
+              onerror="this.style.display='none'; document.getElementById('imageSkeleton').innerHTML='<div class=\\'flex items-center justify-center h-96 text-slate-400\\'>图片加载失败</div>';"
+            />
+          </div>
+        </div>
+        ` : imageError ? `
+        <!-- 图片生成失败警示框 -->
+        <div class="bg-red-900/40 backdrop-blur-md p-6 rounded-xl border-2 border-red-600/70">
+          <h3 class="text-red-300 font-bold mb-3 flex items-center gap-2">
+            <span>🚨</span>
+            <span>图片生成失败</span>
+          </h3>
+          <div class="bg-red-950/50 p-4 rounded-lg border border-red-800/50">
+            <p class="text-red-200 text-sm font-mono break-words">${imageError}</p>
+          </div>
+          <p class="text-slate-400 text-xs mt-3">请检查：1) 火山引擎 API 配置 2) 网络连接 3) API 配额</p>
         </div>
         ` : ''}
       </div>

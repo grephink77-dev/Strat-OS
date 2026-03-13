@@ -99,7 +99,7 @@ app.post('/api/intelligence', async (c) => {
           q: query,
           gl: 'cn',
           hl: 'zh-cn',
-          num: 5
+          num: 20  // 🔥 情报深度翻倍：从 5 提升至 20
         })
       })
 
