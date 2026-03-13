@@ -1737,6 +1737,7 @@ ${debateRounds.round2.red || '无数据'}
               src="${imageUrl}" 
               alt="商业全景图" 
               class="w-full h-auto rounded-lg shadow-lg object-contain relative z-10 opacity-0 transition-opacity duration-500" 
+              referrerPolicy="no-referrer"
               onload="this.classList.add('opacity-100'); document.getElementById('imageSkeleton').style.display='none';"
               onerror="this.style.display='none'; document.getElementById('imageSkeleton').innerHTML='<div class=\\'flex items-center justify-center h-96 text-slate-400\\'>图片加载失败</div>';"
             />

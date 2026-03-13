@@ -718,7 +718,7 @@ app.post('/api/tts', async (c) => {
     console.log(' [TTS] Using hardcoded API:', {
       url: 'https://api.siliconflow.cn/v1/audio/speech',
       model: 'fishaudio/fish-speech-1.5',
-      voice: 'fishaudio/fish-speech-1.5:benjamin',
+      voice: 'fishaudio/fish-speech-1.5:anna',
       apiKeyPrefix: API_KEY.substring(0, 20) + '...'
     })
 
@@ -731,7 +731,7 @@ app.post('/api/tts', async (c) => {
       body: JSON.stringify({
         model: 'fishaudio/fish-speech-1.5',
         input: text,
-        voice: 'fishaudio/fish-speech-1.5:benjamin',
+        voice: 'fishaudio/fish-speech-1.5:anna',
         response_format: 'mp3',
         speed: 1.0
       })
