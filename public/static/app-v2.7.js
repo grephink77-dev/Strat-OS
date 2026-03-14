@@ -1141,17 +1141,13 @@ function renderExecutiveBrief() {
             </div>
           </div>
           
-          <!-- 🌉 阶段 3→4 桥梁：引导语与按钮 -->
-          <div class="mt-12 p-2 bg-gradient-to-r from-purple-900/30 to-red-900/30 backdrop-blur-md rounded-xl border-2 border-purple-700/50 flex items-center justify-between">
-            <div class="flex items-center gap-3 text-purple-300 font-medium">
-              ${Icons.crown}
-              <span>红蓝博弈已结束</span>
-            </div>
+          <!-- 🌉 阶段 3→4 桥梁：引导按钮 -->
+          <div class="mt-12 flex justify-center">
             <button 
               onclick="navigateToStep(3)" 
-              class="px-6 py-2 bg-gradient-to-r from-purple-600 to-red-600 hover:from-purple-500 hover:to-red-500 text-white font-bold rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center gap-2 animate-pulse"
+              class="px-8 py-3 bg-gradient-to-r from-purple-600 to-red-600 hover:from-purple-500 hover:to-red-500 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center gap-3 animate-pulse"
             >
-              ${Icons.crown}
+              ${Icons.zap}
               <span>前往终极裁决</span>
             </button>
           </div>
