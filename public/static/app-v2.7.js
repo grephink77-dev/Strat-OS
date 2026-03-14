@@ -1141,16 +1141,14 @@ function renderExecutiveBrief() {
             </div>
           </div>
           
-          <!-- 🌉 阶段 3→4 桥梁：引导按钮 -->
-          <div class="mt-12 flex justify-center">
-            <button 
-              onclick="navigateToStep(3)" 
-              class="px-8 py-3 bg-gradient-to-r from-purple-600 to-red-600 hover:from-purple-500 hover:to-red-500 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transition-all flex items-center gap-3 animate-pulse"
-            >
-              ${Icons.zap}
-              <span>前往终极裁决</span>
-            </button>
-          </div>
+          <!-- 🌉 阶段 3→4 桥梁：引导按钮（全宽与第二页紫框对齐）-->
+          <button 
+            onclick="navigateToStep(3)" 
+            class="mt-12 w-full bg-gradient-to-r from-purple-600 to-red-600 hover:from-purple-500 hover:to-red-500 text-white font-bold py-3 px-6 rounded-lg shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 animate-pulse"
+          >
+            ${Icons.zap}
+            <span>前往终极裁决</span>
+          </button>
           
           <button 
             onclick="renderHomePage()" 
