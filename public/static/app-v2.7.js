@@ -1125,19 +1125,19 @@ function renderExecutiveBrief() {
             <!-- 雷达图 -->
             <div class="bg-slate-900/60 backdrop-blur-md rounded-xl border border-slate-700/50 hover:border-slate-500 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 p-4">
               <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">综合能力对比</h4>
-              <div id="radarChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px;"></div>
+              <div id="radarChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px; display: flex; justify-content: center; align-items: center;"></div>
             </div>
             
             <!-- 漏斗图 -->
             <div class="bg-slate-900/60 backdrop-blur-md rounded-xl border border-slate-700/50 hover:border-slate-500 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 p-4">
               <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">客户转化漏斗</h4>
-              <div id="funnelChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px;"></div>
+              <div id="funnelChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px; display: flex; justify-content: center; align-items: center;"></div>
             </div>
             
             <!-- 柱状图 -->
             <div class="bg-slate-900/60 backdrop-blur-md rounded-xl border border-slate-700/50 hover:border-slate-500 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300 p-4">
               <h4 class="text-slate-300 text-sm font-medium mb-2 text-center">价值链分布</h4>
-              <div id="barChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px;"></div>
+              <div id="barChartContainer" class="w-full h-80" style="width: 100%; min-height: 350px; display: flex; justify-content: center; align-items: center;"></div>
             </div>
           </div>
           
