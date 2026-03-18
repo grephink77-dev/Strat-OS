@@ -779,36 +779,35 @@ app.post('/api/tts', async (c) => {
   }
 })
 
-// ========== Stage 4: 生成麦肯锡级商业配图 (Volcengine 豆包) ==========
+// ========== Stage 4: 生成麦肯锡级商业配图 (SiliconFlow FLUX.1-schnell) ==========
 app.post('/api/generate-image', async (c) => {
   try {
-    console.log(' [Image] Generating McKinsey-style business visualization...')
+    console.log('🎨 [Image] Generating McKinsey-style business visualization with FLUX.1-schnell...')
 
-    //  硬编码真实凭证（不依赖环境变量）
-    const API_KEY = '8b57d8db-02fd-420f-885d-664c17a7d0f3'
-    const ENDPOINT = 'ep-20260312204418-wgfqk'
+    // ✅ 硬编码 SiliconFlow API 凭证（与 TTS 使用相同 API Key）
+    const API_KEY = 'sk-brhvspeyctwxnpyfnejaagxijotlmjxduenpnamyvqqxzete'
+    const API_URL = 'https://api.siliconflow.cn/v1/images/generations'
     
+    // 🎯 风格 C：高端商业隐喻提示词
     const prompt = 'Minimalist corporate metaphor, a glowing crystal chess king standing on a dark glass table, surrounded by shattered opponent pieces, cyber blue and teal lighting, high-end business strategy concept, 3D cinematic render, ultra-high resolution, 8k, McKinsey style, clean composition.'
 
-    console.log(' [Image] Using hardcoded credentials:', {
-      url: 'https://ark.cn-beijing.volces.com/api/v3/images/generations',
-      model: ENDPOINT,
-      apiKeyPrefix: API_KEY.substring(0, 20) + '...'
+    console.log('🔧 [Image] Using SiliconFlow FLUX.1-schnell:', {
+      url: API_URL,
+      model: 'black-forest-labs/FLUX.1-schnell',
+      apiKeyPrefix: API_KEY.substring(0, 20) + '...',
+      size: '1024x1024'
     })
 
-    //  强制硬编码请求体（严格按照火山引擎 API 文档）
-    // ⚠️ 火山引擎要求至少 3,686,400 像素，使用 2048x2048 (4,194,304 像素)
+    // ✅ 硬编码请求体（FLUX.1-schnell 格式，使用 image_size 参数）
     const requestBody = {
-      model: ENDPOINT,
+      model: 'black-forest-labs/FLUX.1-schnell',
       prompt: prompt,
-      n: 1,
-      size: '2048x2048',
-      response_format: 'url'
+      image_size: '1024x1024'
     }
 
     console.log('📦 [Image] Request body:', JSON.stringify(requestBody, null, 2))
 
-    const response = await fetch('https://ark.cn-beijing.volces.com/api/v3/images/generations', {
+    const response = await fetch(API_URL, {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${API_KEY}`,
@@ -819,26 +818,26 @@ app.post('/api/generate-image', async (c) => {
 
     console.log('📡 [Image] Response status:', response.status, response.statusText)
 
-    //  强制暴露真实错误信息
+    // ⚠️ 错误处理
     if (!response.ok) {
       let errorDetail = ''
       let errData = null
       try {
         errData = await response.json()
         errorDetail = JSON.stringify(errData, null, 2)
-        console.error(' [Image] Volcengine API JSON Error:', response.status, errData)
+        console.error('❌ [Image] SiliconFlow API JSON Error:', response.status, errData)
       } catch (parseError) {
         errorDetail = await response.text()
-        console.error(' [Image] Volcengine API Text Error:', response.status, errorDetail)
+        console.error('❌ [Image] SiliconFlow API Text Error:', response.status, errorDetail)
       }
       
       // 返回详细错误信息给前端
       return c.json({ 
-        error: `火山引擎 API 请求失败 [HTTP ${response.status}]`,
+        error: `SiliconFlow FLUX.1-pro API 请求失败 [HTTP ${response.status}]`,
         message: errorDetail,
         errorData: errData,
         status: response.status,
-        url: 'https://ark.cn-beijing.volces.com/api/v3/images/generations',
+        url: API_URL,
         requestBody: requestBody
       }, 500)
     }
@@ -846,18 +845,19 @@ app.post('/api/generate-image', async (c) => {
     const data = await response.json()
     console.log('📦 [Image] Response data:', JSON.stringify(data, null, 2))
     
+    // ✅ SiliconFlow 返回格式：{ data: [{ url: "..." }] }
     const imageUrl = data.data?.[0]?.url
     
     if (!imageUrl) {
-      console.error(' [Image] No URL in response:', data)
+      console.error('❌ [Image] No URL in response:', data)
       return c.json({ 
         error: '未返回图片 URL', 
-        message: '火山引擎响应中未包含图片 URL',
+        message: 'SiliconFlow FLUX.1 响应中未包含图片 URL',
         responseData: data
       }, 500)
     }
 
-    console.log(' [Image] Image generated:', imageUrl)
+    console.log('✅ [Image] Successfully generated image URL:', imageUrl)
 
     return c.json({ imageUrl })
 
