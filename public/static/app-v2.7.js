@@ -1723,34 +1723,6 @@ ${debateRounds.round2.red || '无数据'}
           <p class="text-slate-400 text-xs mt-3">请检查：1) SiliconFlow API 配置 2) 网络连接 3) API 配额</p>
         </div>
         ` : ''}
-        
-        ${base64Data ? `
-        <!-- 第三层：商业全景大图 (Base64 Data URI 模式) -->
-        <div class="bg-slate-900/30 backdrop-blur-md p-4 rounded-xl border border-slate-700/50">
-          <div class="relative w-full">
-            <!-- 实际图片 (Base64 Data URI，无 CORS 限制) -->
-            <img 
-              src="data:image/png;base64,${base64Data}" 
-              alt="商业全景图" 
-              class="w-full h-auto rounded-lg shadow-2xl object-contain opacity-0 transition-opacity duration-500" 
-              onload="this.classList.add('opacity-100');"
-              onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'flex items-center justify-center h-96 text-slate-400\\'>图片加载失败</div>';"
-            />
-          </div>
-        </div>
-        ` : imageError ? `
-        <!-- 图片生成失败警示框 -->
-        <div class="bg-red-900/40 backdrop-blur-md p-6 rounded-xl border-2 border-red-600/70">
-          <h3 class="text-red-300 font-bold mb-3 flex items-center gap-2">
-            <span class="text-2xl">🟥</span>
-            <span>图片生成失败</span>
-          </h3>
-          <div class="bg-red-950/50 p-4 rounded-lg border border-red-800/50">
-            <p class="text-red-200 text-sm font-mono break-words">${imageError}</p>
-          </div>
-          <p class="text-slate-400 text-xs mt-3">请检查：1) SiliconFlow API 配置 2) 网络连接 3) API 配额</p>
-        </div>
-        ` : ''}
       </div>
     `;
     
