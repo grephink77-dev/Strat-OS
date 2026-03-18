@@ -859,7 +859,45 @@ app.post('/api/generate-image', async (c) => {
 
     console.log('✅ [Image] Successfully generated image URL:', imageUrl)
 
-    return c.json({ imageUrl })
+    // 🔥 核心重构：Base64 代理模式，彻底绕过浏览器 CORS 限制
+    console.log('🔄 [Image] Downloading image as Base64 proxy...')
+    
+    try {
+      // 第二步：后端下载图片二进制数据
+      const imageResponse = await fetch(imageUrl)
+      
+      if (!imageResponse.ok) {
+        console.error('❌ [Image] Failed to download image:', imageResponse.status)
+        return c.json({ 
+          error: '图片下载失败', 
+          message: `无法从 SiliconFlow S3 下载图片 [HTTP ${imageResponse.status}]`,
+          imageUrl: imageUrl
+        }, 500)
+      }
+
+      // 第三步：转换为 ArrayBuffer 并编码为 Base64
+      const arrayBuffer = await imageResponse.arrayBuffer()
+      const buffer = Buffer.from(arrayBuffer)
+      const base64Data = buffer.toString('base64')
+      
+      console.log('✅ [Image] Successfully converted to Base64:', {
+        originalUrl: imageUrl,
+        base64Length: base64Data.length,
+        bufferSize: buffer.length,
+        estimatedSizeKB: Math.round(buffer.length / 1024)
+      })
+
+      // 第四步：返回 Base64 数据（不再返回 URL）
+      return c.json({ base64Data })
+
+    } catch (downloadError: any) {
+      console.error('❌ [Image] Base64 conversion error:', downloadError)
+      return c.json({ 
+        error: 'Base64 转换失败', 
+        message: downloadError.message || downloadError.toString(),
+        imageUrl: imageUrl
+      }, 500)
+    }
 
   } catch (error: any) {
     console.error(' [Image] Unexpected error:', error)

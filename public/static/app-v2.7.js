@@ -1660,12 +1660,16 @@ ${debateRounds.round2.red || '无数据'}
       console.error('❌ [Executive] TTS generation failed:', ttsError);
     }
     
-    // 处理配图结果
-    let imageUrl = null;
+    // 处理配图结果 - 🔥 Base64 代理模式
+    let base64Data = null;
     let imageError = null;
-    if (imageResult2.status === 'fulfilled' && imageResult2.value.imageUrl) {
-      imageUrl = imageResult2.value.imageUrl;
-      console.log('[Success] [Executive] Image generated:', imageUrl);
+    if (imageResult2.status === 'fulfilled' && imageResult2.value.base64Data) {
+      base64Data = imageResult2.value.base64Data;
+      console.log('[Success] [Executive] Image Base64 data received:', {
+        length: base64Data.length,
+        sizeKB: Math.round(base64Data.length / 1024),
+        preview: base64Data.substring(0, 50) + '...'
+      });
     } else {
       const reason = imageResult2.reason || imageResult2.value;
       imageError = reason?.message || reason?.error || reason?.toString() || '未知错误';
@@ -1720,20 +1724,17 @@ ${debateRounds.round2.red || '无数据'}
         </div>
         ` : ''}
         
-        ${imageUrl ? `
-        <!-- 第三层：商业全景大图 -->
-        <div class="bg-slate-900/30 backdrop-blur-md p-6 rounded-xl border border-slate-700/50">
+        ${base64Data ? `
+        <!-- 第三层：商业全景大图 (Base64 Data URI 模式) -->
+        <div class="bg-slate-900/30 backdrop-blur-md p-4 rounded-xl border border-slate-700/50">
           <div class="relative w-full">
-            <!-- 加载骨架 (图片加载前显示) -->
-            <div id="imageSkeleton" class="absolute inset-0 bg-gradient-to-br from-slate-800/50 to-slate-900/50 rounded-lg animate-pulse" style="padding-top: 100%;"></div>
-            <!-- 实际图片 (全宽展示) -->
+            <!-- 实际图片 (Base64 Data URI，无 CORS 限制) -->
             <img 
-              src="${imageUrl}" 
+              src="data:image/png;base64,${base64Data}" 
               alt="商业全景图" 
-              class="w-full h-auto rounded-lg shadow-lg object-contain relative z-10 opacity-0 transition-opacity duration-500" 
-              referrerPolicy="no-referrer"
-              onload="this.classList.add('opacity-100'); document.getElementById('imageSkeleton').style.display='none';"
-              onerror="this.style.display='none'; document.getElementById('imageSkeleton').innerHTML='<div class=\\'flex items-center justify-center h-96 text-slate-400\\'>图片加载失败</div>';"
+              class="w-full h-auto rounded-lg shadow-2xl object-contain opacity-0 transition-opacity duration-500" 
+              onload="this.classList.add('opacity-100');"
+              onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\\'flex items-center justify-center h-96 text-slate-400\\'>图片加载失败</div>';"
             />
           </div>
         </div>
@@ -1747,7 +1748,7 @@ ${debateRounds.round2.red || '无数据'}
           <div class="bg-red-950/50 p-4 rounded-lg border border-red-800/50">
             <p class="text-red-200 text-sm font-mono break-words">${imageError}</p>
           </div>
-          <p class="text-slate-400 text-xs mt-3">请检查：1) 火山引擎 API 配置 2) 网络连接 3) API 配额</p>
+          <p class="text-slate-400 text-xs mt-3">请检查：1) SiliconFlow API 配置 2) 网络连接 3) API 配额</p>
         </div>
         ` : ''}
       </div>
