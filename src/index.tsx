@@ -779,33 +779,36 @@ app.post('/api/tts', async (c) => {
   }
 })
 
-// ========== Stage 4: 生成麦肯锡级商业配图 (SiliconFlow FLUX.1-schnell) ==========
+// ========== Stage 4: 生成麦肯锡级商业配图 (Volcengine Seedream 5.0) ==========
 app.post('/api/generate-image', async (c) => {
   try {
-    console.log('🎨 [Image] Generating McKinsey-style business visualization with FLUX.1-schnell...')
+    console.log('[Image] Generating McKinsey-style business visualization with Seedream 5.0...')
 
-    // ✅ 硬编码 SiliconFlow API 凭证（与 TTS 使用相同 API Key）
-    const API_KEY = 'sk-brhvspeyctwxnpyfnejaagxijotlmjxduenpnamyvqqxzete'
-    const API_URL = 'https://api.siliconflow.cn/v1/images/generations'
+    // ✅ 硬编码 Volcengine Seedream 5.0 API 凭证
+    const API_KEY = '8b57d8db-02fd-420f-885d-664c17a7d0f3'
+    const API_URL = 'https://ark.cn-beijing.volces.com/api/v3/images/generations'
+    const ENDPOINT_ID = 'ep-20260312204418-wgfqk'
     
     // 🎯 风格 C：高端商业隐喻提示词
     const prompt = 'Minimalist corporate metaphor, a glowing crystal chess king standing on a dark glass table, surrounded by shattered opponent pieces, cyber blue and teal lighting, high-end business strategy concept, 3D cinematic render, ultra-high resolution, 8k, McKinsey style, clean composition.'
 
-    console.log('🔧 [Image] Using SiliconFlow FLUX.1-schnell:', {
+    console.log('[Image] Using Volcengine Seedream 5.0:', {
       url: API_URL,
-      model: 'black-forest-labs/FLUX.1-schnell',
+      endpointId: ENDPOINT_ID,
       apiKeyPrefix: API_KEY.substring(0, 20) + '...',
-      size: '1024x1024'
+      size: '2048x2048'
     })
 
-    // ✅ 硬编码请求体（FLUX.1-schnell 格式，使用 image_size 参数）
+    // ✅ 硬编码请求体（Seedream 5.0 格式，最小像素要求 3,686,400）
     const requestBody = {
-      model: 'black-forest-labs/FLUX.1-schnell',
+      model: ENDPOINT_ID,
       prompt: prompt,
-      image_size: '1024x1024'
+      width: 2048,
+      height: 2048,
+      n: 1
     }
 
-    console.log('📦 [Image] Request body:', JSON.stringify(requestBody, null, 2))
+    console.log('[Image] Request body:', JSON.stringify(requestBody, null, 2))
 
     const response = await fetch(API_URL, {
       method: 'POST',
@@ -816,7 +819,7 @@ app.post('/api/generate-image', async (c) => {
       body: JSON.stringify(requestBody)
     })
 
-    console.log('📡 [Image] Response status:', response.status, response.statusText)
+    console.log('[Image] Response status:', response.status, response.statusText)
 
     // ⚠️ 错误处理
     if (!response.ok) {
@@ -825,15 +828,15 @@ app.post('/api/generate-image', async (c) => {
       try {
         errData = await response.json()
         errorDetail = JSON.stringify(errData, null, 2)
-        console.error('❌ [Image] SiliconFlow API JSON Error:', response.status, errData)
+        console.error('[Image] Seedream 5.0 API JSON Error:', response.status, errData)
       } catch (parseError) {
         errorDetail = await response.text()
-        console.error('❌ [Image] SiliconFlow API Text Error:', response.status, errorDetail)
+        console.error('[Image] Seedream 5.0 API Text Error:', response.status, errorDetail)
       }
       
       // 返回详细错误信息给前端
       return c.json({ 
-        error: `SiliconFlow FLUX.1-pro API 请求失败 [HTTP ${response.status}]`,
+        error: `Seedream 5.0 API 请求失败 [HTTP ${response.status}]`,
         message: errorDetail,
         errorData: errData,
         status: response.status,
@@ -843,34 +846,34 @@ app.post('/api/generate-image', async (c) => {
     }
 
     const data = await response.json()
-    console.log('📦 [Image] Response data:', JSON.stringify(data, null, 2))
+    console.log('[Image] Response data:', JSON.stringify(data, null, 2))
     
-    // ✅ SiliconFlow 返回格式：{ data: [{ url: "..." }] }
+    // ✅ Volcengine Seedream 返回格式：{ data: [{ url: "..." }] }
     const imageUrl = data.data?.[0]?.url
     
     if (!imageUrl) {
-      console.error('❌ [Image] No URL in response:', data)
+      console.error('[Image] No URL in response:', data)
       return c.json({ 
         error: '未返回图片 URL', 
-        message: 'SiliconFlow FLUX.1 响应中未包含图片 URL',
+        message: 'Seedream 5.0 响应中未包含图片 URL',
         responseData: data
       }, 500)
     }
 
-    console.log('✅ [Image] Successfully generated image URL:', imageUrl)
+    console.log('[Image] Successfully generated image URL:', imageUrl)
 
     // 🔥 核心重构：Base64 代理模式，彻底绕过浏览器 CORS 限制
-    console.log('🔄 [Image] Downloading image as Base64 proxy...')
+    console.log('[Image] Downloading image as Base64 proxy...')
     
     try {
       // 第二步：后端下载图片二进制数据
       const imageResponse = await fetch(imageUrl)
       
       if (!imageResponse.ok) {
-        console.error('❌ [Image] Failed to download image:', imageResponse.status)
+        console.error('[Image] Failed to download image:', imageResponse.status)
         return c.json({ 
           error: '图片下载失败', 
-          message: `无法从 SiliconFlow S3 下载图片 [HTTP ${imageResponse.status}]`,
+          message: `无法从 Volcengine 下载图片 [HTTP ${imageResponse.status}]`,
           imageUrl: imageUrl
         }, 500)
       }
@@ -880,7 +883,7 @@ app.post('/api/generate-image', async (c) => {
       const buffer = Buffer.from(arrayBuffer)
       const base64Data = buffer.toString('base64')
       
-      console.log('✅ [Image] Successfully converted to Base64:', {
+      console.log('[Image] Successfully converted to Base64:', {
         originalUrl: imageUrl,
         base64Length: base64Data.length,
         bufferSize: buffer.length,
@@ -891,7 +894,7 @@ app.post('/api/generate-image', async (c) => {
       return c.json({ base64Data })
 
     } catch (downloadError: any) {
-      console.error('❌ [Image] Base64 conversion error:', downloadError)
+      console.error('[Image] Base64 conversion error:', downloadError)
       return c.json({ 
         error: 'Base64 转换失败', 
         message: downloadError.message || downloadError.toString(),

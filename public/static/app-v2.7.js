@@ -1544,9 +1544,9 @@ async function generateExecutiveSummary() {
     正在生成终极裁决...
   `;
   
-  // 显示加载状态（仅保留两个任务框）
+  // 显示加载状态（三个任务并行）
   container.innerHTML = `
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
       <!-- 任务 1: 总结文本 -->
       <div class="bg-slate-900/40 p-6 rounded-xl border border-slate-700/50">
         <div class="flex items-center gap-2 mb-4">
@@ -1569,6 +1569,18 @@ async function generateExecutiveSummary() {
           <span class="text-blue-400 font-medium">合成语音播报...</span>
         </div>
         <p class="text-slate-400 text-sm">高管汇报 TTS</p>
+      </div>
+      
+      <!-- 任务 3: 生成商业配图 -->
+      <div class="bg-slate-900/40 p-6 rounded-xl border border-slate-700/50">
+        <div class="flex items-center gap-2 mb-4">
+          <svg class="animate-spin w-5 h-5 text-purple-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <span class="text-purple-400 font-medium">生成商业配图...</span>
+        </div>
+        <p class="text-slate-400 text-sm">麦肯锡级可视化</p>
       </div>
     </div>
   `;
@@ -1709,6 +1721,43 @@ ${debateRounds.round2.red || '无数据'}
             <p class="text-red-200 text-sm font-mono break-words">${ttsError}</p>
           </div>
           <p class="text-slate-400 text-xs mt-3">请检查：1) SiliconFlow API 配置 2) 网络连接 3) API 配额</p>
+        </div>
+        ` : ''}
+        
+        ${base64Data ? `
+        <!-- 第三层：商业全景大图 (Base64 Data URI - Seedream 5.0) -->
+        <div class="bg-slate-900/30 backdrop-blur-md p-6 rounded-xl border border-slate-700/50 mt-6">
+          <div class="flex items-center gap-3 mb-4">
+            ${Icons.image}
+            <h3 class="text-xl font-semibold text-slate-200">商业全景可视化</h3>
+            <span class="text-xs text-slate-400 bg-slate-800/50 px-2 py-1 rounded">2048×2048</span>
+          </div>
+          <div class="relative w-full">
+            <!-- 加载骨架屏 -->
+            <div id="imageSkeleton" class="w-full h-96 bg-slate-800/50 rounded-lg animate-pulse flex items-center justify-center">
+              <div class="text-slate-400 text-sm">图片加载中...</div>
+            </div>
+            <!-- 实际图片 (Base64 Data URI，无 CORS 限制) -->
+            <img 
+              src="data:image/jpeg;base64,${base64Data}" 
+              alt="商业全景图" 
+              class="w-full h-auto rounded-lg shadow-2xl object-contain opacity-0 transition-opacity duration-700 absolute top-0 left-0" 
+              onload="this.classList.remove('opacity-0'); this.classList.add('opacity-100'); this.classList.remove('absolute'); document.getElementById('imageSkeleton').style.display='none'; console.log('[Image] Displayed successfully');"
+              onerror="console.error('[Image] Display failed'); this.style.display='none'; document.getElementById('imageSkeleton').innerHTML='<div class=\\'flex items-center justify-center h-96 text-red-400\\'>图片加载失败</div>';"
+            />
+          </div>
+        </div>
+        ` : imageError ? `
+        <!-- 图片生成失败警示框 -->
+        <div class="bg-red-900/40 backdrop-blur-md p-6 rounded-xl border-2 border-red-600/70 mt-6">
+          <h3 class="text-red-300 font-bold mb-3 flex items-center gap-2">
+            ${Icons.alertTriangle}
+            <span>图片生成失败</span>
+          </h3>
+          <div class="bg-red-950/50 p-4 rounded-lg border border-red-800/50">
+            <p class="text-red-200 text-sm font-mono break-words">${imageError}</p>
+          </div>
+          <p class="text-slate-400 text-xs mt-3">提示：图片生成服务暂时不可用，其他功能正常</p>
         </div>
         ` : ''}
       </div>
