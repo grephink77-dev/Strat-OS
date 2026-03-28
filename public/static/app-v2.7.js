@@ -35,6 +35,7 @@ const Icons = {
   swords: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
   activity: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
   target: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>`,
+  pin: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>`,
   search: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>`,
   trendingUp: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>`,
   alertTriangle: `<svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>`,
@@ -1104,7 +1105,7 @@ function renderExecutiveBrief() {
             <!-- 痛点在哪 -->
             <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-yellow-800/50 hover:border-yellow-600 hover:shadow-[0_0_15px_rgba(234,179,8,0.15)] transition-all duration-300">
               <div class="flex items-center gap-2 mb-4">
-                <span class="text-yellow-500 text-2xl">📌</span>
+                <span class="text-yellow-500">${Icons.pin}</span>
                 <h3 class="text-yellow-500 font-semibold text-base">痛点在哪</h3>
               </div>
               <p class="text-slate-300 text-sm leading-relaxed">${summary.pain_points || '无数据'}</p>
@@ -1639,7 +1640,20 @@ ${debateRounds.round2.red || '无数据'}
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ text: summaryText })
-      }).then(res => res.blob()),
+      }).then(async res => {
+        if (!res.ok) {
+          // 如果响应不是 200，尝试解析错误信息
+          const errorData = await res.json().catch(() => ({ error: 'TTS API 返回非 200 状态' }));
+          throw new Error(errorData.error || errorData.message || `TTS API Error: ${res.status}`);
+        }
+        // 确保返回的是 Blob
+        const blob = await res.blob();
+        if (blob.size === 0) {
+          throw new Error('TTS API 返回空音频');
+        }
+        console.log('[TTS] Received audio blob:', blob.size, 'bytes');
+        return blob;
+      }),
       
       // 任务 3: 生成配图（传递终极战略判断文案以实现图文咬合）
       fetch('/api/generate-image', {
@@ -1678,24 +1692,20 @@ ${debateRounds.round2.red || '无数据'}
     }
     
     // 渲染最终结果 - 🔥 上下单列结构（高管级排版）
-    // 🔧 简易 Markdown 处理函数
-    function renderMarkdown(text) {
-      return text
-        .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')  // 加粗
-        .replace(/\*(.+?)\*/g, '<em>$1</em>')              // 斜体
-        .replace(/^(\d+)\.\s+(.+)$/gm, '<div class="ml-4 my-2">$1. $2</div>')  // 数字列表
-        .replace(/^[-•]\s+(.+)$/gm, '<div class="ml-4 my-2">• $1</div>')       // 无序列表
-        .replace(/\n\n/g, '</p><p class="mt-4">')          // 段落分隔
-        .trim();
+    // 🔧 简易 Markdown 处理函数（解析加粗语法）
+    function parseBoldMarkdown(text) {
+      // 解析 **加粗** 语法，转换为 <strong> 标签
+      return text.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
     }
     
-    const formattedSummary = `<p>${renderMarkdown(summaryText)}</p>`;
+    // 应用 Markdown 加粗解析并保留换行
+    const formattedSummary = parseBoldMarkdown(summaryText);
     
     container.innerHTML = `
       <div class="max-w-5xl mx-auto space-y-8">
         <!-- 第一层：战略判断文本 -->
         <div class="bg-gradient-to-br from-red-900/30 to-slate-900/30 backdrop-blur-md p-10 rounded-xl border border-red-700/50">
-          <div class="text-white text-base leading-relaxed font-normal text-left whitespace-pre-wrap">${summaryText}</div>
+          <div class="text-white text-base leading-relaxed font-normal text-left whitespace-pre-wrap">${formattedSummary}</div>
         </div>
         
         ${audioUrl ? `
