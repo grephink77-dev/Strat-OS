@@ -724,11 +724,11 @@ app.post('/api/tts', async (c) => {
     //  硬编码真实凭证（不依赖环境变量）
     const API_KEY = 'sk-brhvspeyctwxnpyfnejaagxijotlmjxduenpnamyvqqxzete'
 
-    console.log(' [TTS] Generating speech for text length:', text.length)
-    console.log(' [TTS] Using hardcoded API:', {
+    console.log('🎙️ [TTS] Generating speech for text length:', text.length)
+    console.log('🎙️ [TTS] Using CosyVoice2-0.5B model:', {
       url: 'https://api.siliconflow.cn/v1/audio/speech',
-      model: 'fishaudio/fish-speech-1.5',
-      voice: 'fishaudio/fish-speech-1.5:anna',
+      model: 'FunAudioLLM/CosyVoice2-0.5B',
+      voice: 'FunAudioLLM/CosyVoice2-0.5B:anna',
       apiKeyPrefix: API_KEY.substring(0, 20) + '...'
     })
 
@@ -739,9 +739,9 @@ app.post('/api/tts', async (c) => {
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({
-        model: 'fishaudio/fish-speech-1.5',
+        model: 'FunAudioLLM/CosyVoice2-0.5B',
+        voice: 'FunAudioLLM/CosyVoice2-0.5B:anna',
         input: text,
-        voice: 'fishaudio/fish-speech-1.5:anna',
         response_format: 'mp3',
         speed: 1.0
       })
