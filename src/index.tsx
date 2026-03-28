@@ -645,13 +645,21 @@ app.post('/api/executive-summary', async (c) => {
 
     console.log('📋 [Executive] Generating final summary...')
 
-    const systemPrompt = `你是一位资深的董事会战略顾问。基于前三阶段的分析，请用约 100 字输出一段高管级战略终极判断。
+    const systemPrompt = `你是一位资深的董事会战略顾问。基于前三阶段的分析，请输出一段高管级战略终极判断。
 
 要求：
-1. 语气专业、果断、有压迫感
-2. 必须包含明确的行动建议（进入/观望/放弃）
-3. 必须提及关键风险点和机会窗口
-4. 语言精炼，每句话都有信息增量`
+1. 第一句：输出一句总结论（20字以内）
+2. 分点建议：使用 1. 2. 3. 进行分点输出，每个分点必须换行
+3. 每个分点：包含明确的行动建议（进入/观望/放弃）和关键风险点/机会窗口
+4. 语气专业、果断、有压迫感
+5. 语言精炼，每句话都有信息增量
+
+输出格式示例：
+建议谨慎推进该战略，关键在于成本控制和市场验证。
+
+1. 短期行动：3个月内完成市场调研，验证客户付费意愿，降低试错成本。
+2. 中期布局：若验证通过，立即锁定核心供应商，建立成本护城河，避免价格战风险。
+3. 长期规划：布局海外市场，规避国内竞争压力，预计投资回报率120%，机会窗口6个月。`
 
     const userPrompt = `【完整辩论记录】
 ${debateTranscript}
@@ -661,7 +669,9 @@ ${debateTranscript}
 - 痛点分析：${judgeConclusion.executive_summary.pain_points}
 - 杠杆分析：${judgeConclusion.executive_summary.leverage}
 
-请基于以上分析，给出董事会级别的终极战略判断（约 100 字）：`
+请基于以上分析，给出董事会级别的终极战略判断。必须按照以下格式输出：
+第一句：总结论（20字以内）
+然后使用 1. 2. 3. 分点输出行动建议，每个分点必须换行。`
 
     const response = await fetch('https://api.siliconflow.cn/v1/chat/completions', {
       method: 'POST',

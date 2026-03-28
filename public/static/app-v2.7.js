@@ -1093,28 +1093,28 @@ function renderExecutiveBrief() {
           <!-- 三大洞察卡片 -->
           <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
             <!-- 钱往哪流 -->
-            <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-emerald-800/50 hover:border-emerald-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
+            <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-emerald-800/50 hover:border-emerald-600 hover:shadow-[0_0_15px_rgba(16,185,129,0.15)] transition-all duration-300">
               <div class="flex items-center gap-2 mb-4">
-                ${Icons.dollarSign}
-                <h3 class="text-emerald-400 font-semibold text-base">钱往哪流</h3>
+                <span class="text-emerald-500">${Icons.dollarSign}</span>
+                <h3 class="text-emerald-500 font-semibold text-base">钱往哪流</h3>
               </div>
               <p class="text-slate-300 text-sm leading-relaxed">${summary.money_flow || '无数据'}</p>
             </div>
             
             <!-- 痛点在哪 -->
-            <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-amber-800/50 hover:border-amber-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
+            <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-yellow-800/50 hover:border-yellow-600 hover:shadow-[0_0_15px_rgba(234,179,8,0.15)] transition-all duration-300">
               <div class="flex items-center gap-2 mb-4">
-                <span class="text-2xl">🟥</span>
-                <h3 class="text-amber-400 font-semibold text-base">痛点在哪</h3>
+                <span class="text-yellow-500 text-2xl">📌</span>
+                <h3 class="text-yellow-500 font-semibold text-base">痛点在哪</h3>
               </div>
               <p class="text-slate-300 text-sm leading-relaxed">${summary.pain_points || '无数据'}</p>
             </div>
             
             <!-- 杠杆在哪 -->
-            <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-blue-800/50 hover:border-blue-600 hover:shadow-[0_0_15px_rgba(0,166,166,0.15)] transition-all duration-300">
+            <div class="bg-slate-900/60 backdrop-blur-md p-6 rounded-xl border border-blue-800/50 hover:border-blue-600 hover:shadow-[0_0_15px_rgba(59,130,246,0.15)] transition-all duration-300">
               <div class="flex items-center gap-2 mb-4">
-                ${Icons.link}
-                <h3 class="text-blue-400 font-semibold text-base">杠杆在哪</h3>
+                <span class="text-blue-500">${Icons.link}</span>
+                <h3 class="text-blue-500 font-semibold text-base">杠杆在哪</h3>
               </div>
               <p class="text-slate-300 text-sm leading-relaxed">${summary.leverage || '无数据'}</p>
             </div>
@@ -1179,8 +1179,8 @@ function renderUltimateDecision() {
         <div class="mt-12 p-8 bg-gradient-to-br from-red-950/40 via-slate-900/60 to-purple-950/40 backdrop-blur-md rounded-2xl border-2 border-red-800/50 shadow-[0_0_30px_rgba(220,38,38,0.3)]">
           <div class="flex items-center justify-between mb-6">
             <div class="flex items-center gap-3">
-              ${Icons.crown}
-              <h2 class="text-2xl font-bold text-red-300">【Strat-OS 终极判断总结】</h2>
+              <span class="text-red-600">${Icons.crown}</span>
+              <h2 class="text-2xl font-bold text-red-600">【Strat-OS 终极判断总结】</h2>
             </div>
             <span class="px-3 py-1 rounded-full text-xs font-medium bg-red-500/20 text-red-300 border border-red-500/50">Executive Summary</span>
           </div>
@@ -1695,7 +1695,7 @@ ${debateRounds.round2.red || '无数据'}
       <div class="max-w-5xl mx-auto space-y-8">
         <!-- 第一层：战略判断文本 -->
         <div class="bg-gradient-to-br from-red-900/30 to-slate-900/30 backdrop-blur-md p-10 rounded-xl border border-red-700/50">
-          <div class="text-white text-base leading-relaxed font-normal text-left">${formattedSummary}</div>
+          <div class="text-white text-base leading-relaxed font-normal text-left whitespace-pre-wrap">${summaryText}</div>
         </div>
         
         ${audioUrl ? `
