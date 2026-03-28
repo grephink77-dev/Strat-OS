@@ -794,9 +794,9 @@ app.post('/api/generate-image', async (c) => {
       console.warn('[Image] No valid finalVerdict provided, using default scenes')
       // 如果没有传入文案，使用默认场景
       dynamicScenes = `
-场景一：深色科技风办公室，西装高管站在巨大的透明数据屏前，手指触碰发光的全息图表，背景是模糊的城市天际线，青色和蓝色光效
-场景二：未来感会议室，圆桌上方悬浮着3D投影的市场分析图，多位商业精英围坐讨论，玻璃墙面反射着数据流光
-场景三：高科技交易大厅，多块巨型显示屏显示实时数据，专业交易员在操作终端，地面反射着青绿色的网格光线
+关键点一：技术突破 - 芯片和电路板图标，闪电符号，蓝色科技感背景
+关键点二：供应链优化 - 工厂和货车图标，双向箭头，绿色效率提升曲线
+关键点三：市场定位 - 目标靶心图标，多个人群剪影，橙红色聚焦光束
       `.trim()
     } else {
       console.log('[Image] Received finalVerdict:', finalVerdict.substring(0, 200) + '...')
@@ -805,24 +805,30 @@ app.post('/api/generate-image', async (c) => {
       const MOONSHOT_API_KEY = 'sk-CrXgoRk26AxC9PZJz8llMqrmItqZgMzS5N6676aqNCdan86R'
       const MOONSHOT_API_URL = 'https://api.moonshot.cn/v1/chat/completions'
 
-      const systemPrompt = `你是一个专业的麦肯锡视觉设计 Agent。请阅读用户提供的【终极战略判断文案】，提取出 3 个最核心的战略执行动作。
+      const systemPrompt = `你是专业的中文商业信息图视觉设计师。请根据战略判断文案，提取 3-4 个核心要点，为每个要点设计扁平化漫画插画风格的视觉场景。
 
-然后，为这 3 个动作分别构思一个极具未来商业科技感的 3D 场景画面。场景必须包含以下元素：
-- 深色背景（深蓝、深灰、黑色为主）
-- 商业元素（西装人士、办公场景、数据中心、会议室、交易大厅）
-- 科技光效（青色、蓝绿色、霓虹光、全息投影）
-- 视觉隐喻（图表、数据流、3D 模型、透明屏幕）
+输出格式（每行一个场景）：
+场景一：[主题名称] - [商业图标和元素]，[配色方案]，[视觉氛围]
+场景二：[主题名称] - [商业图标和元素]，[配色方案]，[视觉氛围]
+场景三：[主题名称] - [商业图标和元素]，[配色方案]，[视觉氛围]
 
-输出格式要求：
-- 直接输出 3 个场景描述，每个场景占一行
-- 每行格式：场景X：[详细的画面描述，包含人物、环境、光效、氛围]
-- 不要有任何多余的寒暄、解释或格式标记
-- 场景描述要具体、生动、适合 AI 绘图模型理解
+视觉元素库（从这些元素中选择组合）：
+【商业图标】石油桶、金条、钞票、硬币、图表、柱状图、折线图、箭头、靶心、钻石
+【人物元素】商务人士剪影、握手、团队开会、投资者形象
+【设备建筑】工厂、高楼大厦、机器设备、电脑、手机、货车
+【抽象符号】齿轮、灯泡、火箭、钥匙、放大镜、盾牌、星星
+【配色方案】深蓝背景 + 金黄色/橙色/青色/绿色高亮
 
-示例输出格式：
-场景一：深色科技风办公室，西装高管站在巨大的透明数据屏前，手指触碰发光的全息图表，背景是模糊的城市天际线，青色和蓝色光效
-场景二：未来感会议室，圆桌上方悬浮着3D投影的市场分析图，多位商业精英围坐讨论，玻璃墙面反射着数据流光
-场景三：高科技交易大厅，多块巨型显示屏显示实时数据，专业交易员在操作终端，地面反射着青绿色的网格光线`
+风格要求：
+- 扁平化 2D 漫画插画，像 PPT 配图或信息图海报
+- 多个小图标和场景横向并排（不是单一大场景）
+- 简单的商业符号和隐喻（金条=财富，石油桶=能源，齿轮=工业）
+- 明亮配色，便于区分不同场景
+
+示例输出：
+场景一：能源优势 - 多个石油桶堆叠，金黄色光晕环绕，美元符号漂浮，深蓝色背景
+场景二：供应链管控 - 工厂建筑图标，货车和箭头连线，绿色向上趋势线，齿轮点缀
+场景三：资本扩张 - 金条和硬币堆积，向上爆发的光芒，橙红色渐变，投资者剪影`
 
       console.log('[Image] Calling Moonshot LLM Agent to extract scenes...')
 
@@ -841,7 +847,7 @@ app.post('/api/generate-image', async (c) => {
             },
             {
               role: 'user',
-              content: `请分析以下战略判断文案，提取 3 个核心执行动作，并为每个动作构思一个商业科技感的场景：\n\n${finalVerdict}`
+              content: `请分析以下战略判断文案，提取 3-5 个核心关键点，并为每个关键点设计简洁的视觉元素（扁平化漫画插画风格）：\n\n${finalVerdict}`
             }
           ],
           temperature: 0.7,
@@ -854,9 +860,9 @@ app.post('/api/generate-image', async (c) => {
         console.error('[Image] LLM Agent failed:', llmResponse.status, errorText)
         // 失败时使用默认场景
         dynamicScenes = `
-场景一：深色科技风办公室，西装高管站在巨大的透明数据屏前，手指触碰发光的全息图表，背景是模糊的城市天际线，青色和蓝色光效
-场景二：未来感会议室，圆桌上方悬浮着3D投影的市场分析图，多位商业精英围坐讨论，玻璃墙面反射着数据流光
-场景三：高科技交易大厅，多块巨型显示屏显示实时数据，专业交易员在操作终端，地面反射着青绿色的网格光线
+场景一：能源优势 - 多个石油桶堆叠，金黄色光晕环绕，美元符号漂浮，深蓝色背景
+场景二：供应链管控 - 工厂建筑图标，货车和箭头连线，绿色向上趋势线，齿轮点缀
+场景三：资本扩张 - 金条和硬币堆积，向上爆发的光芒，橙红色渐变，投资者剪影
         `.trim()
       } else {
         const llmData = await llmResponse.json()
@@ -865,9 +871,9 @@ app.post('/api/generate-image', async (c) => {
         if (!dynamicScenes || dynamicScenes.length < 100) {
           console.warn('[Image] LLM returned invalid scenes, using default')
           dynamicScenes = `
-场景一：深色科技风办公室，西装高管站在巨大的透明数据屏前，手指触碰发光的全息图表，背景是模糊的城市天际线，青色和蓝色光效
-场景二：未来感会议室，圆桌上方悬浮着3D投影的市场分析图，多位商业精英围坐讨论，玻璃墙面反射着数据流光
-场景三：高科技交易大厅，多块巨型显示屏显示实时数据，专业交易员在操作终端，地面反射着青绿色的网格光线
+场景一：能源优势 - 多个石油桶堆叠，金黄色光晕环绕，美元符号漂浮，深蓝色背景
+场景二：供应链管控 - 工厂建筑图标，货车和箭头连线，绿色向上趋势线，齿轮点缀
+场景三：资本扩张 - 金条和硬币堆积，向上爆发的光芒，橙红色渐变，投资者剪影
           `.trim()
         } else {
           console.log('[Image] LLM Agent generated scenes:', dynamicScenes)
@@ -883,12 +889,28 @@ app.post('/api/generate-image', async (c) => {
     const API_URL = 'https://ark.cn-beijing.volces.com/api/v3/images/generations'
     const ENDPOINT_ID = 'ep-20260312204418-wgfqk'
     
-    // 🎯 动态拼接 Prompt：中文场景描述 + 英文画质修饰
-    const finalPrompt = `一张麦肯锡风格的复合商业信息图。深色背景（深蓝或深灰色调）。整体布局从左到右清晰分为三个垂直面板，每个面板带有编号（①②③）。未来科技感，带有发光的青色和蓝绿色数据界面。以下是三个面板的具体内容：
+    // 🎯 动态拼接 Prompt：精准贴近示例图风格
+    const finalPrompt = `一张中文商业信息图海报，扁平化漫画插画风格。深蓝色背景。横向布局：多个小场景和商业图标并排排列，每个场景独立且紧凑。包含以下场景：
 
 ${dynamicScenes}
 
-(画质修饰强制添加) Clean layout, professional icons, cinematic lighting, photorealistic, 8k, octane render, unreal engine 5 style, dramatic composition, sleek surfaces, business infographic style, dark theme with cyan and teal accents, high-tech atmosphere.`
+核心风格要求：
+【视觉风格】扁平化 2D 卡通插画，手绘质感，简洁图标和符号，信息图设计
+【配色方案】深蓝色背景 + 金黄色/橙色/青色/绿色高亮，明亮对比
+【布局结构】横向排列 3-4 个小场景，每个场景带编号（①②③），场景之间用垂直分隔线或留白
+【商业元素】石油桶、金条、图表、人物剪影、建筑、箭头、货币符号
+【文字标注】每个场景上方有短标题文字，场景内有关键词标签
+【连接元素】简单箭头、虚线、流程连线表示逻辑关系
+【整体氛围】信息密集、专业商务、教育图表质感，像 PPT 配图或信息图海报
+
+严格避免：
+❌ 写实 3D 渲染
+❌ 真人照片
+❌ 复杂的光影效果
+❌ 单一大场景（必须是多个小场景并排）
+❌ 艺术画作风格
+
+Style keywords (English): Chinese business infographic poster, flat 2D cartoon illustration, hand-drawn style, simple icons and symbols, multiple small scenes side by side, numbered panels, dark blue background, gold yellow orange cyan green highlights, flowchart elements, Chinese text labels, arrows and connecting lines, information-dense layout, educational diagram style, PPT illustration quality, business concept visualization, NOT photorealistic, NOT 3D render, NOT real people photos, NOT artistic painting.`
 
     console.log('[Image] Using Volcengine Seedream 5.0:', {
       url: API_URL,
