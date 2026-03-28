@@ -805,30 +805,23 @@ app.post('/api/generate-image', async (c) => {
       const MOONSHOT_API_KEY = 'sk-CrXgoRk26AxC9PZJz8llMqrmItqZgMzS5N6676aqNCdan86R'
       const MOONSHOT_API_URL = 'https://api.moonshot.cn/v1/chat/completions'
 
-      const systemPrompt = `你是一个顶级的商业插画主编。请阅读用户的战略判断，提取出3个最核心的商业动作或风险。为这3个点分别构思一个【漫画/插画风格】的具象隐喻画面，并提取1个核心定量数据。
+      const systemPrompt = `You are the top editorial illustrator for Bloomberg Businessweek. Read the user's strategic judgment and translate it into a SINGLE, GRAND, ORGANIC 3D BUSINESS PANORAMA SCENE script.
 
-构思法则示例：
+You MUST strictly follow these three visual narrative laws:
 
-1. 如果讲"长三角/珠三角下沉，客户重叠度>35%"，画面应是：
-   东方明珠塔和广州塔的卡通建筑并排站立，中间有一个巨大的艺术字体"35%"悬浮在空中，颜色鲜艳醒目。
+【Protagonist Personification Law】: Never draw generic businessmen in suits. If the text mentions well-known companies, use their iconic mascots (e.g., Meituan = muscular kangaroo, JD.com = white puppy, Tencent = penguin). If no clear mascot exists, use their core product with company logo (e.g., Unitree = quadruped robot dog with logo).
 
-2. 如果讲"引入AI客服，压缩至2小时"，画面应是：
-   一个戴着耳麦的可爱章鱼机器人正在接电话（多条触手同时拿着电话），旁边配巨大的艺术字体"2小时"，字体有霓虹灯效果。
+【Grand Panorama Fusion Law】: DO NOT divide the scene into separate panels! Fuse all strategic points into ONE MASSIVE PHYSICAL SPACE (e.g., a huge futuristic factory assembly line, a giant strategic sandbox, or a multi-perspective cyberpunk city skyline). Elements must interact with each other through ACTION (e.g., pulling levers, transmitting energy, defending attacks).
 
-3. 如果讲"美团价格战压制，成本优势"，画面应是：
-   一只巨大的卡通袋鼠在秀肌肉，肌肉上纹着"成本"二字，袋鼠表情自信，背景有拳击台和欢呼的观众。
+【Quantitative Data Scenification Law】: Extract core data from the text (e.g., 35%, 2 hours, 60%). These numbers MUST NOT float in the air like PPT titles. They must "GROW" from physical entities as giant artistic fonts (e.g., carved on massive steel containers, displayed as holographic panels on robots, printed on heavy weights).
 
-4. 如果讲"海外市场扩张，营收增长120%"，画面应是：
-   一架卡通飞机飞越地球仪，飞机尾巴拖着"120%"的巨大数字横幅，地球仪上标注多个国家旗帜。
+【Excellent Example 1 (Downmarket & Defensive Strategy)】:
+Script: On a giant strategic sandbox, the left side features a massive muscular kangaroo (representing Meituan's cost pressure), with "Price War" tattooed on its biceps. The right side shows miniature models of Oriental Pearl Tower (Yangtze Delta) and Canton Tower (Pearl Delta). In the center, a cute multi-armed octopus robot wearing a headset frantically answers holographic phone calls. Above the octopus, a giant glowing number "2 HOURS" floats (response delay), while next to Oriental Pearl Tower stands a huge neon billboard reading "Customer Overlap >35%".
 
-输出格式要求：
-- 每行一个场景描述
-- 格式：场景X：[具象实体/吉祥物/地标] + [核心数据]
-- 必须包含：具体的视觉对象（建筑、动物、机器人、物品）和要放大显示的数据文本
-- 数据可以是：百分比、时间、金额、倍数等
-- 如果文案中没有明确数据，可以提取关键词作为大字标题
+【Excellent Example 2 (Tech Feedback & Opportunity Window)】:
+Script: In a steampunk-style mega factory. On the left, a strong quadruped robot dog (Unitree) stands on a pedestal engraved with giant "60% SHARE". From its back, a thick glowing energy pipeline extends to the right, "transfusing" a giant humanoid robot that hasn't fully activated yet (cash flow feedback). Above the humanoid's head hangs a massive digital hourglass with bold text "6 MONTHS" inside. In the factory background, three heavy trucks marked "CHIP" (3 core suppliers) are queuing to enter, defending against the faintly visible supply-cut storm outside.
 
-严格按照上述法则，输出3个具体场景描述。不要有多余的解释或格式标记。`
+Now read the strategic text below, and output ONE SINGLE vivid, action-packed, panoramic English scene description (max 150 words) that fuses concrete entities and giant environmental data. Output the description ONLY, no explanations.`
 
       console.log('[Image] Calling Moonshot LLM Agent to extract scenes...')
 
@@ -847,7 +840,7 @@ app.post('/api/generate-image', async (c) => {
             },
             {
               role: 'user',
-              content: `请分析以下战略判断文案，提取3个最核心的商业动作或风险，为每个点构思具象隐喻画面，并提取核心定量数据：\n\n${finalVerdict}`
+              content: `Translate the following strategic judgment into ONE SINGLE grand panoramic scene description (in English, max 150 words):\n\n${finalVerdict}`
             }
           ],
           temperature: 0.7,
@@ -859,22 +852,14 @@ app.post('/api/generate-image', async (c) => {
         const errorText = await llmResponse.text()
         console.error('[Image] LLM Agent failed:', llmResponse.status, errorText)
         // 失败时使用默认场景
-        dynamicScenes = `
-场景一：一只戴着领结的卡通袋鼠在秀肌肉，肌肉上纹着"成本"二字，表情自信 + 巨大艺术字体"30%"
-场景二：一个可爱的章鱼机器人戴着耳麦在接电话，多条触手同时拿着电话 + 巨大霓虹字体"2小时"
-场景三：卡通火箭飞越地球仪，火箭尾巴拖着巨大横幅 + 艺术字体"120%"
-        `.trim()
+        dynamicScenes = `On a massive strategic sandbox, a muscular kangaroo with "COST" tattooed on its biceps stands on the left, flexing confidently. In the center, a cute octopus robot wearing a headset frantically answers holographic calls, with a giant glowing "2 HOURS" above it. On the right, a cartoon rocket flies over a globe, trailing a huge banner reading "120%".`
       } else {
         const llmData = await llmResponse.json()
         dynamicScenes = llmData.choices?.[0]?.message?.content?.trim() || ''
 
         if (!dynamicScenes || dynamicScenes.length < 100) {
           console.warn('[Image] LLM returned invalid scenes, using default')
-          dynamicScenes = `
-场景一：一只戴着领结的卡通袋鼠在秀肌肉，肌肉上纹着"成本"二字，表情自信 + 巨大艺术字体"30%"
-场景二：一个可爱的章鱼机器人戴着耳麦在接电话，多条触手同时拿着电话 + 巨大霓虹字体"2小时"
-场景三：卡通火箭飞越地球仪，火箭尾巴拖着巨大横幅 + 艺术字体"120%"
-          `.trim()
+          dynamicScenes = `On a massive strategic sandbox, a muscular kangaroo with "COST" tattooed on its biceps stands on the left, flexing confidently. In the center, a cute octopus robot wearing a headset frantically answers holographic calls, with a giant glowing "2 HOURS" above it. On the right, a cartoon rocket flies over a globe, trailing a huge banner reading "120%".`
         } else {
           console.log('[Image] LLM Agent generated scenes:', dynamicScenes)
         }
@@ -889,36 +874,30 @@ app.post('/api/generate-image', async (c) => {
     const API_URL = 'https://ark.cn-beijing.volces.com/api/v3/images/generations'
     const ENDPOINT_ID = 'ep-20260312204418-wgfqk'
     
-    // 🎯 动态拼接 Prompt：彭博商业周刊插画风格
-    const finalPrompt = `一张高质量的商业信息图（Business Infographic），采用现代商业杂志的扁平插画/3D卡通漫画风格（Editorial illustration, 3D cartoon style），色彩明亮且具有对比度，白色或浅色干净背景。
-
-画面分为左右或上中下三个清晰的面板区域。以下是具体内容：
+    // 🎯 动态拼接 Prompt：彭博级全景商业插画
+    const finalPrompt = `A single, highly detailed, and organic macro-scene illustration (NOT a divided grid). Bloomberg Businessweek editorial illustration style, vibrant 3D cartoon and high-end corporate isometric graphic style. 
 
 ${dynamicScenes}
 
-核心设计要求：
-【背景】白色或浅灰色干净背景，不要深色背景
-【视觉风格】扁平插画 + 3D卡通漫画混合风格，像《彭博商业周刊》封面插画
-【具象隐喻】每个场景必须包含具体的视觉对象：建筑地标、可爱动物/吉祥物、机器人、物品
-【巨大数据字效】每个场景旁边配超大号的艺术字体数字或关键词（如"35%"、"2小时"、"120%"），字体要有设计感
-【配色方案】明亮、高对比度、多彩，避免单一深色调
-【布局】三个清晰的面板区域，横向或纵向排列，每个面板独立且完整
-【整体氛围】现代商业杂志插画质感，专业但不失趣味性
+Visual style requirements: playful yet professional corporate illustration, giant bold typography integrated into the environment (environmental text), clear causal relationships, dynamic action poses, clean and bright background, sharp details, octane render, 8k resolution, masterpiece.
 
-严格避免：
-❌ 深蓝色/深色背景
-❌ 写实照片风格
-❌ 抽象艺术
-❌ 复杂的光影效果
+CRITICAL RULES:
+- NOT separate panels or grid layout - everything must be in ONE unified physical space
+- Numbers and data must be PART OF the physical entities (carved, printed, displayed on objects)
+- Elements must show ACTION and INTERACTION (pulling, transmitting, defending, connecting)
+- Use iconic corporate mascots or branded products with logos
+- Create a grand panorama: strategic sandbox, mega factory, cyberpunk cityscape, or isometric command center
+- Bright, vibrant colors with high contrast
+- Clean white or light gray background
 
-Style keywords (English): Business infographic, editorial illustration, 3D cartoon style, playful corporate illustration, bright and vibrant colors, clean white or light background, big bold typography for numbers, art font, vector art style, Bloomberg Businessweek cover style, cute mascots, landmark buildings, concrete visual metaphors, UI design layout, clear and sharp details, 8k resolution, NOT dark background, NOT photorealistic, NOT abstract art.`
+Style keywords: Bloomberg Businessweek cover illustration, corporate isometric 3D, playful business cartoon, giant environmental typography, action-packed panorama, organic fusion, clear visual hierarchy, professional yet whimsical, NOT grid layout, NOT floating text, NOT static poses, masterpiece quality.`
 
     console.log('[Image] Using Volcengine Seedream 5.0:', {
       url: API_URL,
       endpointId: ENDPOINT_ID,
       apiKeyPrefix: API_KEY.substring(0, 20) + '...',
       size: '1024x1024',
-      style: 'Bloomberg Editorial Illustration',
+      style: 'Bloomberg Grand Panorama (Organic Fusion)',
       promptPreview: finalPrompt.substring(0, 200) + '...'
     })
 
