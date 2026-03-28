@@ -779,30 +779,129 @@ app.post('/api/tts', async (c) => {
   }
 })
 
-// ========== Stage 4: 生成麦肯锡级商业配图 (Volcengine Seedream 5.0) ==========
+// ========== Stage 4: 生成麦肯锡级商业配图 (Volcengine Seedream 5.0 + LLM Agent) ==========
 app.post('/api/generate-image', async (c) => {
   try {
-    console.log('[Image] Generating McKinsey-style business visualization with Seedream 5.0...')
+    console.log('[Image] Starting intelligent image generation with LLM Agent...')
+
+    // ✅ 第一步：接收前端传来的终极战略判断文案
+    const body = await c.req.json()
+    const finalVerdict = body.finalVerdict || ''
+    
+    let dynamicScenes = ''
+    
+    if (!finalVerdict || finalVerdict.trim().length < 50) {
+      console.warn('[Image] No valid finalVerdict provided, using default scenes')
+      // 如果没有传入文案，使用默认场景
+      dynamicScenes = `
+场景一：深色科技风办公室，西装高管站在巨大的透明数据屏前，手指触碰发光的全息图表，背景是模糊的城市天际线，青色和蓝色光效
+场景二：未来感会议室，圆桌上方悬浮着3D投影的市场分析图，多位商业精英围坐讨论，玻璃墙面反射着数据流光
+场景三：高科技交易大厅，多块巨型显示屏显示实时数据，专业交易员在操作终端，地面反射着青绿色的网格光线
+      `.trim()
+    } else {
+      console.log('[Image] Received finalVerdict:', finalVerdict.substring(0, 200) + '...')
+
+      // ✅ 第二步：调用 LLM Agent 提取核心动作并构建场景
+      const MOONSHOT_API_KEY = 'sk-CrXgoRk26AxC9PZJz8llMqrmItqZgMzS5N6676aqNCdan86R'
+      const MOONSHOT_API_URL = 'https://api.moonshot.cn/v1/chat/completions'
+
+      const systemPrompt = `你是一个专业的麦肯锡视觉设计 Agent。请阅读用户提供的【终极战略判断文案】，提取出 3 个最核心的战略执行动作。
+
+然后，为这 3 个动作分别构思一个极具未来商业科技感的 3D 场景画面。场景必须包含以下元素：
+- 深色背景（深蓝、深灰、黑色为主）
+- 商业元素（西装人士、办公场景、数据中心、会议室、交易大厅）
+- 科技光效（青色、蓝绿色、霓虹光、全息投影）
+- 视觉隐喻（图表、数据流、3D 模型、透明屏幕）
+
+输出格式要求：
+- 直接输出 3 个场景描述，每个场景占一行
+- 每行格式：场景X：[详细的画面描述，包含人物、环境、光效、氛围]
+- 不要有任何多余的寒暄、解释或格式标记
+- 场景描述要具体、生动、适合 AI 绘图模型理解
+
+示例输出格式：
+场景一：深色科技风办公室，西装高管站在巨大的透明数据屏前，手指触碰发光的全息图表，背景是模糊的城市天际线，青色和蓝色光效
+场景二：未来感会议室，圆桌上方悬浮着3D投影的市场分析图，多位商业精英围坐讨论，玻璃墙面反射着数据流光
+场景三：高科技交易大厅，多块巨型显示屏显示实时数据，专业交易员在操作终端，地面反射着青绿色的网格光线`
+
+      console.log('[Image] Calling Moonshot LLM Agent to extract scenes...')
+
+      const llmResponse = await fetch(MOONSHOT_API_URL, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${MOONSHOT_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: 'moonshot-v1-8k',
+          messages: [
+            {
+              role: 'system',
+              content: systemPrompt
+            },
+            {
+              role: 'user',
+              content: `请分析以下战略判断文案，提取 3 个核心执行动作，并为每个动作构思一个商业科技感的场景：\n\n${finalVerdict}`
+            }
+          ],
+          temperature: 0.7,
+          max_tokens: 800
+        })
+      })
+
+      if (!llmResponse.ok) {
+        const errorText = await llmResponse.text()
+        console.error('[Image] LLM Agent failed:', llmResponse.status, errorText)
+        // 失败时使用默认场景
+        dynamicScenes = `
+场景一：深色科技风办公室，西装高管站在巨大的透明数据屏前，手指触碰发光的全息图表，背景是模糊的城市天际线，青色和蓝色光效
+场景二：未来感会议室，圆桌上方悬浮着3D投影的市场分析图，多位商业精英围坐讨论，玻璃墙面反射着数据流光
+场景三：高科技交易大厅，多块巨型显示屏显示实时数据，专业交易员在操作终端，地面反射着青绿色的网格光线
+        `.trim()
+      } else {
+        const llmData = await llmResponse.json()
+        dynamicScenes = llmData.choices?.[0]?.message?.content?.trim() || ''
+
+        if (!dynamicScenes || dynamicScenes.length < 100) {
+          console.warn('[Image] LLM returned invalid scenes, using default')
+          dynamicScenes = `
+场景一：深色科技风办公室，西装高管站在巨大的透明数据屏前，手指触碰发光的全息图表，背景是模糊的城市天际线，青色和蓝色光效
+场景二：未来感会议室，圆桌上方悬浮着3D投影的市场分析图，多位商业精英围坐讨论，玻璃墙面反射着数据流光
+场景三：高科技交易大厅，多块巨型显示屏显示实时数据，专业交易员在操作终端，地面反射着青绿色的网格光线
+          `.trim()
+        } else {
+          console.log('[Image] LLM Agent generated scenes:', dynamicScenes)
+        }
+      }
+    }
+
+    // ✅ 第三步：使用动态场景生成图片
+    console.log('[Image] Step 3: Generating image with dynamic scenes...')
 
     // ✅ 硬编码 Volcengine Seedream 5.0 API 凭证
     const API_KEY = '8b57d8db-02fd-420f-885d-664c17a7d0f3'
     const API_URL = 'https://ark.cn-beijing.volces.com/api/v3/images/generations'
     const ENDPOINT_ID = 'ep-20260312204418-wgfqk'
     
-    // 🎯 风格 C：高端商业隐喻提示词
-    const prompt = 'Minimalist corporate metaphor, a glowing crystal chess king standing on a dark glass table, surrounded by shattered opponent pieces, cyber blue and teal lighting, high-end business strategy concept, 3D cinematic render, ultra-high resolution, 8k, McKinsey style, clean composition.'
+    // 🎯 动态拼接 Prompt：中文场景描述 + 英文画质修饰
+    const finalPrompt = `一张麦肯锡风格的复合商业信息图。深色背景（深蓝或深灰色调）。整体布局从左到右清晰分为三个垂直面板，每个面板带有编号（①②③）。未来科技感，带有发光的青色和蓝绿色数据界面。以下是三个面板的具体内容：
+
+${dynamicScenes}
+
+(画质修饰强制添加) Clean layout, professional icons, cinematic lighting, photorealistic, 8k, octane render, unreal engine 5 style, dramatic composition, sleek surfaces, business infographic style, dark theme with cyan and teal accents, high-tech atmosphere.`
 
     console.log('[Image] Using Volcengine Seedream 5.0:', {
       url: API_URL,
       endpointId: ENDPOINT_ID,
       apiKeyPrefix: API_KEY.substring(0, 20) + '...',
-      size: '2048x2048'
+      size: '2048x2048',
+      promptPreview: finalPrompt.substring(0, 200) + '...'
     })
 
     // ✅ 硬编码请求体（Seedream 5.0 格式，最小像素要求 3,686,400）
     const requestBody = {
       model: ENDPOINT_ID,
-      prompt: prompt,
+      prompt: finalPrompt,
       width: 2048,
       height: 2048,
       n: 1
@@ -903,9 +1002,9 @@ app.post('/api/generate-image', async (c) => {
     }
 
   } catch (error: any) {
-    console.error(' [Image] Unexpected error:', error)
+    console.error('[Image] Error in image generation workflow:', error)
     return c.json({ 
-      error: '图片生成失败（捕获异常）', 
+      error: '图片生成失败', 
       message: error.message || error.toString(),
       stack: error.stack
     }, 500)

@@ -1641,10 +1641,11 @@ ${debateRounds.round2.red || '无数据'}
         body: JSON.stringify({ text: summaryText })
       }).then(res => res.blob()),
       
-      // 任务 3: 生成配图
+      // 任务 3: 生成配图（传递终极战略判断文案以实现图文咬合）
       fetch('/api/generate-image', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ finalVerdict: summaryText })
       }).then(res => res.json())
     ]);
     
