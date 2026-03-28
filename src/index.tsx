@@ -805,30 +805,30 @@ app.post('/api/generate-image', async (c) => {
       const MOONSHOT_API_KEY = 'sk-CrXgoRk26AxC9PZJz8llMqrmItqZgMzS5N6676aqNCdan86R'
       const MOONSHOT_API_URL = 'https://api.moonshot.cn/v1/chat/completions'
 
-      const systemPrompt = `你是专业的中文商业信息图视觉设计师。请根据战略判断文案，提取 3-4 个核心要点，为每个要点设计扁平化漫画插画风格的视觉场景。
+      const systemPrompt = `你是一个顶级的商业插画主编。请阅读用户的战略判断，提取出3个最核心的商业动作或风险。为这3个点分别构思一个【漫画/插画风格】的具象隐喻画面，并提取1个核心定量数据。
 
-输出格式（每行一个场景）：
-场景一：[主题名称] - [商业图标和元素]，[配色方案]，[视觉氛围]
-场景二：[主题名称] - [商业图标和元素]，[配色方案]，[视觉氛围]
-场景三：[主题名称] - [商业图标和元素]，[配色方案]，[视觉氛围]
+构思法则示例：
 
-视觉元素库（从这些元素中选择组合）：
-【商业图标】石油桶、金条、钞票、硬币、图表、柱状图、折线图、箭头、靶心、钻石
-【人物元素】商务人士剪影、握手、团队开会、投资者形象
-【设备建筑】工厂、高楼大厦、机器设备、电脑、手机、货车
-【抽象符号】齿轮、灯泡、火箭、钥匙、放大镜、盾牌、星星
-【配色方案】深蓝背景 + 金黄色/橙色/青色/绿色高亮
+1. 如果讲"长三角/珠三角下沉，客户重叠度>35%"，画面应是：
+   东方明珠塔和广州塔的卡通建筑并排站立，中间有一个巨大的艺术字体"35%"悬浮在空中，颜色鲜艳醒目。
 
-风格要求：
-- 扁平化 2D 漫画插画，像 PPT 配图或信息图海报
-- 多个小图标和场景横向并排（不是单一大场景）
-- 简单的商业符号和隐喻（金条=财富，石油桶=能源，齿轮=工业）
-- 明亮配色，便于区分不同场景
+2. 如果讲"引入AI客服，压缩至2小时"，画面应是：
+   一个戴着耳麦的可爱章鱼机器人正在接电话（多条触手同时拿着电话），旁边配巨大的艺术字体"2小时"，字体有霓虹灯效果。
 
-示例输出：
-场景一：能源优势 - 多个石油桶堆叠，金黄色光晕环绕，美元符号漂浮，深蓝色背景
-场景二：供应链管控 - 工厂建筑图标，货车和箭头连线，绿色向上趋势线，齿轮点缀
-场景三：资本扩张 - 金条和硬币堆积，向上爆发的光芒，橙红色渐变，投资者剪影`
+3. 如果讲"美团价格战压制，成本优势"，画面应是：
+   一只巨大的卡通袋鼠在秀肌肉，肌肉上纹着"成本"二字，袋鼠表情自信，背景有拳击台和欢呼的观众。
+
+4. 如果讲"海外市场扩张，营收增长120%"，画面应是：
+   一架卡通飞机飞越地球仪，飞机尾巴拖着"120%"的巨大数字横幅，地球仪上标注多个国家旗帜。
+
+输出格式要求：
+- 每行一个场景描述
+- 格式：场景X：[具象实体/吉祥物/地标] + [核心数据]
+- 必须包含：具体的视觉对象（建筑、动物、机器人、物品）和要放大显示的数据文本
+- 数据可以是：百分比、时间、金额、倍数等
+- 如果文案中没有明确数据，可以提取关键词作为大字标题
+
+严格按照上述法则，输出3个具体场景描述。不要有多余的解释或格式标记。`
 
       console.log('[Image] Calling Moonshot LLM Agent to extract scenes...')
 
@@ -847,7 +847,7 @@ app.post('/api/generate-image', async (c) => {
             },
             {
               role: 'user',
-              content: `请分析以下战略判断文案，提取 3-5 个核心关键点，并为每个关键点设计简洁的视觉元素（扁平化漫画插画风格）：\n\n${finalVerdict}`
+              content: `请分析以下战略判断文案，提取3个最核心的商业动作或风险，为每个点构思具象隐喻画面，并提取核心定量数据：\n\n${finalVerdict}`
             }
           ],
           temperature: 0.7,
@@ -860,9 +860,9 @@ app.post('/api/generate-image', async (c) => {
         console.error('[Image] LLM Agent failed:', llmResponse.status, errorText)
         // 失败时使用默认场景
         dynamicScenes = `
-场景一：能源优势 - 多个石油桶堆叠，金黄色光晕环绕，美元符号漂浮，深蓝色背景
-场景二：供应链管控 - 工厂建筑图标，货车和箭头连线，绿色向上趋势线，齿轮点缀
-场景三：资本扩张 - 金条和硬币堆积，向上爆发的光芒，橙红色渐变，投资者剪影
+场景一：一只戴着领结的卡通袋鼠在秀肌肉，肌肉上纹着"成本"二字，表情自信 + 巨大艺术字体"30%"
+场景二：一个可爱的章鱼机器人戴着耳麦在接电话，多条触手同时拿着电话 + 巨大霓虹字体"2小时"
+场景三：卡通火箭飞越地球仪，火箭尾巴拖着巨大横幅 + 艺术字体"120%"
         `.trim()
       } else {
         const llmData = await llmResponse.json()
@@ -871,9 +871,9 @@ app.post('/api/generate-image', async (c) => {
         if (!dynamicScenes || dynamicScenes.length < 100) {
           console.warn('[Image] LLM returned invalid scenes, using default')
           dynamicScenes = `
-场景一：能源优势 - 多个石油桶堆叠，金黄色光晕环绕，美元符号漂浮，深蓝色背景
-场景二：供应链管控 - 工厂建筑图标，货车和箭头连线，绿色向上趋势线，齿轮点缀
-场景三：资本扩张 - 金条和硬币堆积，向上爆发的光芒，橙红色渐变，投资者剪影
+场景一：一只戴着领结的卡通袋鼠在秀肌肉，肌肉上纹着"成本"二字，表情自信 + 巨大艺术字体"30%"
+场景二：一个可爱的章鱼机器人戴着耳麦在接电话，多条触手同时拿着电话 + 巨大霓虹字体"2小时"
+场景三：卡通火箭飞越地球仪，火箭尾巴拖着巨大横幅 + 艺术字体"120%"
           `.trim()
         } else {
           console.log('[Image] LLM Agent generated scenes:', dynamicScenes)
@@ -889,43 +889,45 @@ app.post('/api/generate-image', async (c) => {
     const API_URL = 'https://ark.cn-beijing.volces.com/api/v3/images/generations'
     const ENDPOINT_ID = 'ep-20260312204418-wgfqk'
     
-    // 🎯 动态拼接 Prompt：精准贴近示例图风格
-    const finalPrompt = `一张中文商业信息图海报，扁平化漫画插画风格。深蓝色背景。横向布局：多个小场景和商业图标并排排列，每个场景独立且紧凑。包含以下场景：
+    // 🎯 动态拼接 Prompt：彭博商业周刊插画风格
+    const finalPrompt = `一张高质量的商业信息图（Business Infographic），采用现代商业杂志的扁平插画/3D卡通漫画风格（Editorial illustration, 3D cartoon style），色彩明亮且具有对比度，白色或浅色干净背景。
+
+画面分为左右或上中下三个清晰的面板区域。以下是具体内容：
 
 ${dynamicScenes}
 
-核心风格要求：
-【视觉风格】扁平化 2D 卡通插画，手绘质感，简洁图标和符号，信息图设计
-【配色方案】深蓝色背景 + 金黄色/橙色/青色/绿色高亮，明亮对比
-【布局结构】横向排列 3-4 个小场景，每个场景带编号（①②③），场景之间用垂直分隔线或留白
-【商业元素】石油桶、金条、图表、人物剪影、建筑、箭头、货币符号
-【文字标注】每个场景上方有短标题文字，场景内有关键词标签
-【连接元素】简单箭头、虚线、流程连线表示逻辑关系
-【整体氛围】信息密集、专业商务、教育图表质感，像 PPT 配图或信息图海报
+核心设计要求：
+【背景】白色或浅灰色干净背景，不要深色背景
+【视觉风格】扁平插画 + 3D卡通漫画混合风格，像《彭博商业周刊》封面插画
+【具象隐喻】每个场景必须包含具体的视觉对象：建筑地标、可爱动物/吉祥物、机器人、物品
+【巨大数据字效】每个场景旁边配超大号的艺术字体数字或关键词（如"35%"、"2小时"、"120%"），字体要有设计感
+【配色方案】明亮、高对比度、多彩，避免单一深色调
+【布局】三个清晰的面板区域，横向或纵向排列，每个面板独立且完整
+【整体氛围】现代商业杂志插画质感，专业但不失趣味性
 
 严格避免：
-❌ 写实 3D 渲染
-❌ 真人照片
+❌ 深蓝色/深色背景
+❌ 写实照片风格
+❌ 抽象艺术
 ❌ 复杂的光影效果
-❌ 单一大场景（必须是多个小场景并排）
-❌ 艺术画作风格
 
-Style keywords (English): Chinese business infographic poster, flat 2D cartoon illustration, hand-drawn style, simple icons and symbols, multiple small scenes side by side, numbered panels, dark blue background, gold yellow orange cyan green highlights, flowchart elements, Chinese text labels, arrows and connecting lines, information-dense layout, educational diagram style, PPT illustration quality, business concept visualization, NOT photorealistic, NOT 3D render, NOT real people photos, NOT artistic painting.`
+Style keywords (English): Business infographic, editorial illustration, 3D cartoon style, playful corporate illustration, bright and vibrant colors, clean white or light background, big bold typography for numbers, art font, vector art style, Bloomberg Businessweek cover style, cute mascots, landmark buildings, concrete visual metaphors, UI design layout, clear and sharp details, 8k resolution, NOT dark background, NOT photorealistic, NOT abstract art.`
 
     console.log('[Image] Using Volcengine Seedream 5.0:', {
       url: API_URL,
       endpointId: ENDPOINT_ID,
       apiKeyPrefix: API_KEY.substring(0, 20) + '...',
-      size: '2048x2048',
+      size: '1024x1024',
+      style: 'Bloomberg Editorial Illustration',
       promptPreview: finalPrompt.substring(0, 200) + '...'
     })
 
-    // ✅ 硬编码请求体（Seedream 5.0 格式，最小像素要求 3,686,400）
+    // ✅ 硬编码请求体（Seedream 5.0 格式）
     const requestBody = {
       model: ENDPOINT_ID,
       prompt: finalPrompt,
-      width: 2048,
-      height: 2048,
+      width: 1024,
+      height: 1024,
       n: 1
     }
 
