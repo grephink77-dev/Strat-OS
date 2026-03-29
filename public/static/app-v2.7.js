@@ -1557,7 +1557,7 @@ async function generateExecutiveSummary() {
           </svg>
           <span class="text-emerald-400 font-medium">生成战略判断...</span>
         </div>
-        <p class="text-slate-400 text-sm">基于前三阶段结论</p>
+        <p class="text-slate-400 text-sm">基于前三阶段的麦肯锡级总结</p>
       </div>
       
       <!-- 任务 2: 语音播报 -->
@@ -1581,7 +1581,7 @@ async function generateExecutiveSummary() {
           </svg>
           <span class="text-purple-400 font-medium">生成商业配图...</span>
         </div>
-        <p class="text-slate-400 text-sm">麦肯锡级可视化</p>
+        <p class="text-slate-400 text-sm">彭博主编级商业插画</p>
       </div>
     </div>
   `;
