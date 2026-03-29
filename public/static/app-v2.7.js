@@ -1196,7 +1196,7 @@ function renderUltimateDecision() {
                 ${Icons.zap}
                 <span>生成终极裁决与商业全景图</span>
               </button>
-              <p class="text-slate-400 text-sm mt-3">并行执行：战略判断生成 + 语音播报 + 麦肯锡级配图</p>
+              <p class="text-slate-400 text-sm mt-3">并行执行：终极战略生成 + 语音播报 + 商业配图</p>
             </div>
           </div>
           
@@ -1695,8 +1695,8 @@ ${debateRounds.round2.red || '无数据'}
     // 🔧 精准 Markdown 加粗处理函数（支持换行符）
     function parseBoldMarkdown(text) {
       // 解析 **加粗** 语法，转换为 <strong> 标签（全局模式，支持换行）
-      // 使用 [\s\S] 替代 . 以支持换行符匹配
-      return text.replace(/\*\*([^\*]+?)\*\*/g, '<strong class="font-bold text-yellow-400">$1</strong>');
+      // 移除黄色，保持纯白色以提升高级感
+      return text.replace(/\*\*([^\*]+?)\*\*/g, '<strong class="font-bold">$1</strong>');
     }
     
     // 应用 Markdown 加粗解析并保留换行
@@ -1706,7 +1706,7 @@ ${debateRounds.round2.red || '无数据'}
       <div class="max-w-5xl mx-auto space-y-8">
         <!-- 第一层：战略判断文本 -->
         <div class="bg-gradient-to-br from-red-900/30 to-slate-900/30 backdrop-blur-md p-10 rounded-xl border border-red-700/50">
-          <div class="text-white text-base leading-relaxed font-normal text-left whitespace-pre-wrap">${formattedSummary}</div>
+          <div class="text-white text-base leading-snug font-normal text-left whitespace-pre-wrap">${formattedSummary}</div>
         </div>
         
         ${audioUrl ? `

@@ -57,8 +57,8 @@ app.get('/', (c) => {
     <body class="bg-[#051C2C] text-slate-200 antialiased">
         <div id="app"></div>
         
-        <!-- 应用主脚本 (v16.1.1 - Remove Image Resolution Display) -->
-        <script src="/static/app-v2.7.js?v=16.1.1"></script>
+        <!-- 应用主脚本 (v16.1.2 - Stage 4 Typography Polish) -->
+        <script src="/static/app-v2.7.js?v=16.1.2"></script>
     </body>
     </html>
   `)
