@@ -1692,10 +1692,11 @@ ${debateRounds.round2.red || '无数据'}
     }
     
     // 渲染最终结果 - 🔥 上下单列结构（高管级排版）
-    // 🔧 简易 Markdown 处理函数（解析加粗语法）
+    // 🔧 精准 Markdown 加粗处理函数（支持换行符）
     function parseBoldMarkdown(text) {
-      // 解析 **加粗** 语法，转换为 <strong> 标签
-      return text.replace(/\*\*(.+?)\*\*/g, '<strong class="font-bold text-white">$1</strong>');
+      // 解析 **加粗** 语法，转换为 <strong> 标签（全局模式，支持换行）
+      // 使用 [\s\S] 替代 . 以支持换行符匹配
+      return text.replace(/\*\*([^\*]+?)\*\*/g, '<strong class="font-bold text-yellow-400">$1</strong>');
     }
     
     // 应用 Markdown 加粗解析并保留换行

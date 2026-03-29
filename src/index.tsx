@@ -817,23 +817,32 @@ app.post('/api/generate-image', async (c) => {
       const MOONSHOT_API_KEY = 'sk-CrXgoRk26AxC9PZJz8llMqrmItqZgMzS5N6676aqNCdan86R'
       const MOONSHOT_API_URL = 'https://api.moonshot.cn/v1/chat/completions'
 
-      const systemPrompt = `You are the top editorial illustrator for Bloomberg Businessweek. Read the user's strategic judgment and translate it into a SINGLE, GRAND, ORGANIC 3D BUSINESS PANORAMA SCENE script.
+      const systemPrompt = `你现在是《彭博商业周刊》最顶级的商业插画主编。请将用户的【终极战略判断】翻译成一个【具有强烈因果动作和物理互动的 3D 商业全景图剧本】。
 
-You MUST strictly follow these three visual narrative laws:
+🔴 严禁行为（不要做）：
+- 绝对不要生成毫无关联的图标拼盘（如：左边画个地球，右边画个时钟，中间站个机器人，互相不理睬）。
+- 绝对不要把无关的文字硬生生贴在天上。
 
-【Protagonist Personification Law】: Never draw generic businessmen in suits. If the text mentions well-known companies, use their iconic mascots (e.g., Meituan = muscular kangaroo, JD.com = white puppy, Tencent = penguin). If no clear mascot exists, use their core product with company logo (e.g., Unitree = quadruped robot dog with logo).
+🟢 强制行为（必须做）：
+- 所有的元素必须在一个统一的、有物理接触的场景中（如：传输带、起重机、杠杆系统、防御工事）。
+- 核心数据（如 35%、6个月）必须刻在关键的物理承重物上（如沉重的砝码、挡箭牌、核心发动机）。
+- 必须明确是谁（主角）在对谁（客体）做什么动作（因果）。
 
-【Grand Panorama Fusion Law】: DO NOT divide the scene into separate panels! Fuse all strategic points into ONE MASSIVE PHYSICAL SPACE (e.g., a huge futuristic factory assembly line, a giant strategic sandbox, or a multi-perspective cyberpunk city skyline). Elements must interact with each other through ACTION (e.g., pulling levers, transmitting energy, defending attacks).
+【顶级范本锚点（必须模仿这些物理逻辑）】：
 
-【Quantitative Data Scenification Law】: Extract core data from the text (e.g., 35%, 2 hours, 60%). These numbers MUST NOT float in the air like PPT titles. They must "GROW" from physical entities as giant artistic fonts (e.g., carved on massive steel containers, displayed as holographic panels on robots, printed on heavy weights).
+范本 A（供应链断裂与自救）：
+剧本：一个巨大的钢铁传送带（代表供应链）突然断裂。一个戴着安全帽的企鹅（代表腾讯）正在用粗壮的绳索奋力拉住断裂的这一端。绳索连接着三个印着'芯片'的巨大集装箱（代表备用供应商），集装箱的侧面用红色油漆喷涂着刺眼的'15%'。
 
-【Excellent Example 1 (Downmarket & Defensive Strategy)】:
-Script: On a giant strategic sandbox, the left side features a massive muscular kangaroo (representing Meituan's cost pressure), with "Price War" tattooed on its biceps. The right side shows miniature models of Oriental Pearl Tower (Yangtze Delta) and Canton Tower (Pearl Delta). In the center, a cute multi-armed octopus robot wearing a headset frantically answers holographic phone calls. Above the octopus, a giant glowing number "2 HOURS" floats (response delay), while next to Oriental Pearl Tower stands a huge neon billboard reading "Customer Overlap >35%".
+范本 B（价格战防御与反扑）：
+剧本：在一条战壕里，一只伤痕累累的白色小狗（代表京东）正举着一面巨大的防暴盾牌，抵挡着外面狂风骤雨般的金色硬币（代表美团价格战）。盾牌上深深地刻着'35% 留存率'。而在小狗身后，一台极其先进的等离子大炮正在预热，大炮的能量槽上写着醒目的'6个月'。
 
-【Excellent Example 2 (Tech Feedback & Opportunity Window)】:
-Script: In a steampunk-style mega factory. On the left, a strong quadruped robot dog (Unitree) stands on a pedestal engraved with giant "60% SHARE". From its back, a thick glowing energy pipeline extends to the right, "transfusing" a giant humanoid robot that hasn't fully activated yet (cash flow feedback). Above the humanoid's head hangs a massive digital hourglass with bold text "6 MONTHS" inside. In the factory background, three heavy trucks marked "CHIP" (3 core suppliers) are queuing to enter, defending against the faintly visible supply-cut storm outside.
+范本 C（技术变现与产能瓶颈）：
+剧本：一台巨大的未来感咖啡机正在疯狂运转。机器狗（代表宇树）正在拼命往漏斗里倾倒带有'AI'字样的齿轮。然而，咖啡机底部的出口却极其狭窄，只能滴出几滴金币。在那个狭窄的出口管道上，用高亮字体印着'产能缺口 50%'。
 
-Now read the strategic text below, and output ONE SINGLE vivid, action-packed, panoramic English scene description (max 150 words) that fuses concrete entities and giant environmental data. Output the description ONLY, no explanations.`
+范本 D（合规风险与海外扩张）：
+剧本：一艘满载货物的远洋巨轮正试图驶入一个狭窄的港口。但在港口入口处，横亘着一道巨大的红色激光网（代表监管合规）。激光网的发射器上闪烁着警告数字'200% 超额成本'。巨轮的船头上，几个 AI 机器人正在焦急地试图破解激光控制台。
+
+请根据以上法则和范本，仔细阅读本次传入的战略文案，输出一段极具画面感、动作感、融合了具象实体和巨大数据的全景英文画面描述（不超过 150 词）。`
 
       console.log('[Image] Calling Moonshot LLM Agent to extract scenes...')
 
@@ -852,7 +861,7 @@ Now read the strategic text below, and output ONE SINGLE vivid, action-packed, p
             },
             {
               role: 'user',
-              content: `Translate the following strategic judgment into ONE SINGLE grand panoramic scene description (in English, max 150 words):\n\n${finalVerdict}`
+              content: `请将以下战略判断翻译成一个极具画面感、动作感的商业全景图剧本（英文，不超过 150 词）：\n\n${finalVerdict}`
             }
           ],
           temperature: 0.7,
@@ -863,15 +872,15 @@ Now read the strategic text below, and output ONE SINGLE vivid, action-packed, p
       if (!llmResponse.ok) {
         const errorText = await llmResponse.text()
         console.error('[Image] LLM Agent failed:', llmResponse.status, errorText)
-        // 失败时使用默认场景
-        dynamicScenes = `On a massive strategic sandbox, a muscular kangaroo with "COST" tattooed on its biceps stands on the left, flexing confidently. In the center, a cute octopus robot wearing a headset frantically answers holographic calls, with a giant glowing "2 HOURS" above it. On the right, a cartoon rocket flies over a globe, trailing a huge banner reading "120%".`
+        // 失败时使用默认场景（符合物理互动逻辑）
+        dynamicScenes = `In a futuristic factory, a muscular kangaroo with "COST 30%" carved on its chest pulls a heavy chain connected to three massive containers marked "SUPPLIER". In the center, an octopus robot frantically operates holographic control panels showing "2 HOURS" in giant glowing numbers. On the right, a cartoon rocket blasts off from a launch pad engraved with "ROI 120%", trailing fire and smoke toward a distant globe.`
       } else {
         const llmData = await llmResponse.json()
         dynamicScenes = llmData.choices?.[0]?.message?.content?.trim() || ''
 
         if (!dynamicScenes || dynamicScenes.length < 100) {
           console.warn('[Image] LLM returned invalid scenes, using default')
-          dynamicScenes = `On a massive strategic sandbox, a muscular kangaroo with "COST" tattooed on its biceps stands on the left, flexing confidently. In the center, a cute octopus robot wearing a headset frantically answers holographic calls, with a giant glowing "2 HOURS" above it. On the right, a cartoon rocket flies over a globe, trailing a huge banner reading "120%".`
+          dynamicScenes = `In a futuristic factory, a muscular kangaroo with "COST 30%" carved on its chest pulls a heavy chain connected to three massive containers marked "SUPPLIER". In the center, an octopus robot frantically operates holographic control panels showing "2 HOURS" in giant glowing numbers. On the right, a cartoon rocket blasts off from a launch pad engraved with "ROI 120%", trailing fire and smoke toward a distant globe.`
         } else {
           console.log('[Image] LLM Agent generated scenes:', dynamicScenes)
         }
