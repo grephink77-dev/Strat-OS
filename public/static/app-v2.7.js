@@ -1742,7 +1742,6 @@ ${debateRounds.round2.red || '无数据'}
           <div class="flex items-center gap-3 mb-4">
             ${Icons.image}
             <h3 class="text-xl font-semibold text-slate-200">商业全景可视化</h3>
-            <span class="text-xs text-slate-400 bg-slate-800/50 px-2 py-1 rounded">2048×2048</span>
           </div>
           <div class="relative w-full">
             <!-- 加载骨架屏 -->
