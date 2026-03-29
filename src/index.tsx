@@ -57,8 +57,8 @@ app.get('/', (c) => {
     <body class="bg-[#051C2C] text-slate-200 antialiased">
         <div id="app"></div>
         
-        <!-- 应用主脚本 (v2.7 Stage 4 Ultimate) -->
-        <script src="/static/app-v2.7.js"></script>
+        <!-- 应用主脚本 (v16.0.1 - Loading Copy Upgrade) -->
+        <script src="/static/app-v2.7.js?v=16.0.1"></script>
     </body>
     </html>
   `)
