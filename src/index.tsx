@@ -6,6 +6,7 @@ type Bindings = {
   SERPER_API_KEY: string;
   MOONSHOT_API_KEY: string;
   SILICONFLOW_API_KEY: string;
+  VOLCENGINE_API_KEY: string;
 }
 
 const app = new Hono<{ Bindings: Bindings }>()
@@ -162,8 +163,12 @@ app.post('/api/blue-team', async (c) => {
       return c.json({ error: '缺少必要参数', received: { company, scenario, hasData: !!intelligenceData, expertOverride } }, 400)
     }
 
-    // 硬编码 Moonshot API Key（防止环境变量丢失）
-    const apiKey = 'sk-CrXgoRk26AxC9PZJz8llMqrmItqZgMzS5N6676aqNCdan86R'
+    // 使用环境变量获取 Moonshot API Key
+    const apiKey = c.env.MOONSHOT_API_KEY
+    
+    if (!apiKey) {
+      return c.json({ error: '未配置 MOONSHOT_API_KEY 环境变量' }, 500)
+    }
 
     // 构建搜索数据摘要（传递给 Kimi 作为上下文）
     let contextSummary = `
@@ -296,8 +301,12 @@ app.post('/api/red-team', async (c) => {
       }, 400)
     }
 
-    // 硬编码 SiliconFlow API Key（确保可用）
-    const apiKey = 'sk-brhvspeyctwxnpyfnejaagxijotlmjxduenpnamyvqqxzete'
+    // 使用环境变量获取 SiliconFlow API Key（红方辩论）
+    const apiKey = c.env.SILICONFLOW_API_KEY
+    
+    if (!apiKey) {
+      return c.json({ error: '未配置 SILICONFLOW_API_KEY 环境变量' }, 500)
+    }
 
     // 构建上下文（搜索数据 + 蓝军结论）
     let contextSummary = `
@@ -417,8 +426,12 @@ app.post('/api/judge', async (c) => {
       return c.json({ error: '缺少必要参数' }, 400)
     }
 
-    // 硬编码 SiliconFlow API Key
-    const apiKey = 'sk-brhvspeyctwxnpyfnejaagxijotlmjxduenpnamyvqqxzete'
+    // 使用环境变量获取 SiliconFlow API Key（裁判分析）
+    const apiKey = c.env.SILICONFLOW_API_KEY
+    
+    if (!apiKey) {
+      return c.json({ error: '未配置 SILICONFLOW_API_KEY 环境变量' }, 500)
+    }
 
     // 构建裁判系统提示词
     const systemPrompt = `你是一位资深的战略咨询裁判，负责整合红蓝军的辩论结果，输出最终的高管决策建议。
@@ -724,8 +737,12 @@ app.post('/api/tts', async (c) => {
       return c.json({ error: '缺少文本内容' }, 400)
     }
 
-    //  硬编码真实凭证（不依赖环境变量）
-    const API_KEY = 'sk-brhvspeyctwxnpyfnejaagxijotlmjxduenpnamyvqqxzete'
+    // 使用环境变量获取 SiliconFlow API Key（TTS）
+    const API_KEY = c.env.SILICONFLOW_API_KEY
+    
+    if (!API_KEY) {
+      return c.json({ error: '未配置 SILICONFLOW_API_KEY 环境变量' }, 500)
+    }
 
     console.log('🎙️ [TTS] Generating speech for text length:', text.length)
     console.log('🎙️ [TTS] Using CosyVoice2-0.5B model:', {
@@ -815,7 +832,12 @@ app.post('/api/generate-image', async (c) => {
       console.log('[Image] Received finalVerdict:', finalVerdict.substring(0, 200) + '...')
 
       // ✅ 第二步：调用 LLM Agent 提取核心动作并构建场景
-      const MOONSHOT_API_KEY = 'sk-CrXgoRk26AxC9PZJz8llMqrmItqZgMzS5N6676aqNCdan86R'
+      const MOONSHOT_API_KEY = c.env.MOONSHOT_API_KEY
+      
+      if (!MOONSHOT_API_KEY) {
+        console.error('[Image] MOONSHOT_API_KEY not configured, using default scenes')
+        dynamicScenes = `In a futuristic factory, a muscular kangaroo with "COST 30%" carved on its chest pulls a heavy chain connected to three massive containers marked "SUPPLIER". In the center, an octopus robot frantically operates holographic control panels showing "2 HOURS" in giant glowing numbers. On the right, a cartoon rocket blasts off from a launch pad engraved with "ROI 120%", trailing fire and smoke toward a distant globe.`
+      } else {
       const MOONSHOT_API_URL = 'https://api.moonshot.cn/v1/chat/completions'
 
       const systemPrompt = `你现在是《彭博商业周刊》最顶级的商业插画主编。请将用户的【终极战略判断】翻译成一个【具有强烈因果动作和物理互动的 3D 商业全景图剧本】。
@@ -886,13 +908,18 @@ app.post('/api/generate-image', async (c) => {
           console.log('[Image] LLM Agent generated scenes:', dynamicScenes)
         }
       }
+      } // 闭合 MOONSHOT_API_KEY else 块
     }
 
     // ✅ 第三步：使用动态场景生成图片
     console.log('[Image] Step 3: Generating image with dynamic scenes...')
 
-    // ✅ 硬编码 Volcengine Seedream 5.0 API 凭证
-    const API_KEY = '8b57d8db-02fd-420f-885d-664c17a7d0f3'
+    // 使用环境变量获取 Volcengine API Key
+    const API_KEY = c.env.VOLCENGINE_API_KEY
+    
+    if (!API_KEY) {
+      return c.json({ error: '未配置 VOLCENGINE_API_KEY 环境变量' }, 500)
+    }
     const API_URL = 'https://ark.cn-beijing.volces.com/api/v3/images/generations'
     const ENDPOINT_ID = 'ep-20260312204418-wgfqk'
     
